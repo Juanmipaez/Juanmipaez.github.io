@@ -2,7 +2,8 @@
  * Hero animation: a short terminal intro that dissolves into a live canvas.
  *
  * Two modes (from the Gemini prototype, cleaned up):
- *   - "mobius": a torus that twists into a Möbius strip; drag to orbit, "morph" toggles.
+ *   - "mobius": a torus that keeps morphing into a Möbius strip and back (it holds each
+ *               shape for HOLD seconds); drag to orbit, "morph" jumps to the next transition.
  *   - "ascii":  a rotating torus, half wireframe / half ASCII shading, split by a scanline;
  *               the button switches between an automatic sweep and a cursor-controlled split.
  *
@@ -14,6 +15,11 @@
  */
 
 type Mode = 'mobius' | 'ascii';
+
+// Möbius cycle: torus → (MORPH s) → strip, hold HOLD s, → (MORPH s) → torus, hold HOLD s, repeat.
+const MORPH = 2.1;
+const HOLD = 6;
+const CYCLE = 2 * (MORPH + HOLD);
 
 const MODES: Record<Mode, { badge: string; cmd: string; output: string; caption: string; action: string }> = {
   mobius: {
@@ -84,6 +90,8 @@ export function initHero(root: HTMLElement) {
     morphTarget: 1,
     morph: 0,
     morphManual: false,
+    cycleOffset: 0, // shifts the automatic cycle when "morph" is clicked
+    lastT: 0,
     scanMode: 'sweep' as 'sweep' | 'split',
     scanX: null as number | null,
   };
@@ -149,9 +157,15 @@ export function initHero(root: HTMLElement) {
 
   actionBtn.addEventListener('click', () => {
     if (mode === 'mobius') {
-      st.morphManual = true;
-      st.morphTarget = st.morphTarget > 0.5 ? 0 : 1;
+      st.morphTarget = st.morph > 0.5 ? 0 : 1;
       if (reduced) st.morph = st.morphTarget;
+      else {
+        // Jump the cycle to the start of the transition towards the other shape;
+        // the auto-cycle then carries on from there.
+        const k = cyclePos(st.lastT - 0.45 + st.cycleOffset);
+        const want = st.morphTarget === 1 ? 0 : MORPH + HOLD;
+        st.cycleOffset += want - k;
+      }
     } else {
       st.scanX = null;
       st.scanMode = st.scanMode === 'sweep' ? 'split' : 'sweep';
@@ -176,6 +190,7 @@ export function initHero(root: HTMLElement) {
     });
 
     st.morphManual = false;
+    st.cycleOffset = 0;
     st.morphTarget = 1;
     st.morph = reduced ? 1 : 0;
     st.scanMode = 'sweep';
@@ -257,6 +272,16 @@ export function initHero(root: HTMLElement) {
 
   // ---------- math helpers ----------
   const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const cyclePos = (s: number) => ((s % CYCLE) + CYCLE) % CYCLE;
+  /** Morph amount (0 = torus, 1 = Möbius) at s seconds into the cycle. */
+  function cycleMorph(s: number) {
+    if (s <= 0) return 0;
+    const k = cyclePos(s);
+    if (k < MORPH) return easeInOut(k / MORPH);
+    if (k < MORPH + HOLD) return 1;
+    if (k < 2 * MORPH + HOLD) return 1 - easeInOut((k - MORPH - HOLD) / MORPH);
+    return 0;
+  }
 
   function rot(x: number, y: number, z: number, rx: number, ry: number) {
     const cy = Math.cos(ry), sy = Math.sin(ry);
@@ -286,8 +311,11 @@ export function initHero(root: HTMLElement) {
 
   function drawMobius(t: number) {
     if (!reduced) {
-      if (!st.morphManual) st.morph = t <= 0.45 ? 0 : easeInOut(Math.min(1, (t - 0.45) / 2.1));
-      else st.morph += (st.morphTarget - st.morph) * 0.08;
+      st.lastT = t;
+      const goal = cycleMorph(t - 0.45 + st.cycleOffset);
+      // Follow the cycle closely; the smoothing only softens a jump after a click.
+      st.morph += (goal - st.morph) * 0.12;
+      if (t <= 0.45) st.morph = 0;
     }
     const m = st.morph;
     // The surface spins around its own axis (so it never turns edge-on) and gently rocks.

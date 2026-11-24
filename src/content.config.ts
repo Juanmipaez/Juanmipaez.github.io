@@ -64,7 +64,7 @@ const notes = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/notes' }),
   schema: z.object({
     title: z.string(), // in the note's language
-    titleEn: z.string().optional(), // English title (used on /en when language is es)
+    titleEn: z.string().optional(), // English title (used on English pages when language is es)
     titleEs: z.string().optional(), // Spanish title (used on / when language is en)
     subject: reference('subjects'),
     topics: z.array(z.string()).default([]),

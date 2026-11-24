@@ -8,17 +8,18 @@ export const site = {
   name: 'Juan Miguel Paez Tatis',
   short: 'juanmi paez',
   nickname: 'Juanmi',
+  // Used in the browser tab title of the home page.
   tagline: {
-    es: 'Convierto matemáticas en código que funciona.',
-    en: 'I turn math into working code.',
+    es: 'Ciencias de la Computación · UNAL',
+    en: 'Computer Science · UNAL',
   } as L10n,
   description: {
     es: 'Juan Miguel Paez Tatis (Juanmi): estudiante de Ciencias de la Computación en la Universidad Nacional de Colombia (UNAL) y monitor de Álgebra Lineal.',
     en: 'Juan Miguel Paez Tatis (Juanmi): Computer Science student at Universidad Nacional de Colombia (UNAL) and Linear Algebra teaching assistant.',
   } as L10n,
   bio: {
-    es: 'estudiante de Ciencias de la Computación en la Universidad Nacional de Colombia (UNAL), con grado previsto para febrero de 2028. Me gusta convertir matemáticas en código que funciona: álgebra lineal, optimización, computación paralela y datos.',
-    en: 'a Computer Science student at Universidad Nacional de Colombia (UNAL), graduating in February 2028. I like turning math into working code: linear algebra, optimization, parallel computing and data.',
+    es: 'estudiante de Ciencias de la Computación en la Universidad Nacional de Colombia (UNAL), con grado previsto para febrero de 2028. Soy monitor de Álgebra Lineal y me interesan la computación paralela, la optimización y los datos.',
+    en: 'a Computer Science student at Universidad Nacional de Colombia (UNAL), graduating in February 2028. I\'m a Linear Algebra teaching assistant, and I\'m most interested in parallel computing, optimization and data.',
   } as L10n,
   email: 'juan.paeztatis@gmail.com',
   links: {

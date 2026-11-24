@@ -14,7 +14,7 @@ interface Props {
 }
 const lang = langFromPath(Astro.url.pathname);
 const { title, description = site.description[lang] } = Astro.props;
-const fullTitle = title ? `${title} · ${site.short}` : `${site.short}: ${site.tagline[lang]}`;
+const fullTitle = title ? `${title} · ${site.short}` : `${site.short} · ${site.tagline[lang]}`;
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
 ---
@@ -29,7 +29,7 @@ const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" hreflang="es" href={abs(alternate(path, 'es'))} />
     <link rel="alternate" hreflang="en" href={abs(alternate(path, 'en'))} />
-    <link rel="alternate" hreflang="x-default" href={abs(alternate(path, 'es'))} />
+    <link rel="alternate" hreflang="x-default" href={abs(alternate(path, 'en'))} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

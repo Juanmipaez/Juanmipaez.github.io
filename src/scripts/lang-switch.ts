@@ -1,7 +1,7 @@
 /**
  * Language switch (components/layout/LangSwitch.astro).
  * The links already point to the same page in the other language;
- * this only carries the #hash over, e.g. /about#contact → /en/about#contact.
+ * this only carries the #hash over, e.g. /about#contact → /es/about#contact.
  */
 document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
   a.addEventListener('click', () => {
