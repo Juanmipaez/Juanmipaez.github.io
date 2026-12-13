@@ -1,0 +1,38 @@
+{
+  "source": "~/Universidad/Programacion_no_lineal/Cuaderno",
+  "main": "main.tex",
+  "engine": "pdf",
+  "sections": "secciones",
+  "level": "section",
+  "language": "es",
+  "semester": "2026-II",
+  "macroFiles": [
+    "preambulo.tex"
+  ],
+  "macros": {
+    "paso": "[1]{\\textbf{#1} }",
+    "norm": "[1]{\\lVert #1\\rVert}"
+  },
+  "boxes": {
+    "algoritmo": {
+      "kind": "formal",
+      "label": "Algoritmo",
+      "numbered": true,
+      "args": "o",
+      "name": 0
+    },
+    "sentido": {
+      "kind": "note",
+      "label": "En pocas palabras",
+      "runIn": true,
+      "args": ""
+    },
+    "geometria": {
+      "kind": "intuition",
+      "label": "Intuición geométrica",
+      "runIn": true,
+      "args": "o",
+      "name": 0
+    }
+  }
+}

@@ -55,7 +55,8 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 ## What the converter does
 - Boxes are numbered in document order with a counter reset per topic, like LaTeX's `resultado`, and checked against the `.aux`.
 - `\ref`/`\eqref` become links that show the PDF's number. Links to another topic use `/library/<id>/<slug>#label`, and the topic page rewrites them for the Spanish site (`localizeHtml` in `src/data/content.ts`).
-- Labelled equations get `\tag{n}` and an anchor. `align`/`gather` become `aligned`/`gathered`.
+- Labelled equations get `\tag{n}` and an anchor. `align`/`gather` become `aligned`/`gathered`, except when they hold several `\label`s: then they stay `align`/`gather` with one `\tag` per row (`(15a)`…`(15e)`), and rows without a label get `\notag`.
+- Topics (the frontmatter list, the tags and the page's contents column) are plain text: simple math in a `\subsection` title becomes Unicode (`$\lambda^*$` → λ*, `$\ell_1$` → ℓ₁).
 - TikZ pictures are compiled with the notebook's own preamble (`preview` package) and converted to SVG. `\includegraphics` PDFs are converted too. Figures sit on a light "paper" card in both themes (`--figPaper`).
 - **Book references.** Notes have no citations in the text: every `cite` match and every box `src` argument is removed (with the `; `, space or `()` it leaves behind) and summed up per topic in the frontmatter, e.g. `references: ["KC §3.1–3.5"]` (sections from `§3.1` or `Teo. 3.1.2`; pages only for places with no section). The topic page shows it as "based on: KC §3.1–3.5", linked to the subject page, which lists the full books from `references` in `src/content/subjects/<id>.md` (copy them from the notebook's `main.tex`/`.bib`; never fill in what isn't there). Internal links (`\ref`) are not citations and stay.
 - `\paragraph{X}` becomes bold run-in text and `\qedhere` is dropped (the ∎ comes from CSS).
