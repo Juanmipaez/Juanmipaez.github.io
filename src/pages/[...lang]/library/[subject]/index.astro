@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { getSubjects, getNotes, noteSlug, noteText, subjectText } from '../../../../data/content';
+import { getSubjects, getNotes, noteSlug, noteText, subjectText, topicNumber } from '../../../../data/content';
 import { href, langFromParam, langPaths, useT } from '../../../../i18n';
 
 export async function getStaticPaths() {
@@ -17,35 +17,53 @@ const { subject, notes } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
 const { title, sub, description } = subjectText(subject, lang);
+const { pdf, semester } = subject.data;
 const rows = notes.map((n) => ({ note: n, ...noteText(n, lang) }));
-const topics = [...new Set(rows.flatMap((r) => r.topics))].sort();
+
+// Topics are already in order; keep consecutive topics of the same part together.
+const groups: { part?: string; rows: typeof rows }[] = [];
+for (const r of rows) {
+  const last = groups.at(-1);
+  if (last && last.part === r.part) last.rows.push(r);
+  else groups.push({ part: r.part, rows: [r] });
+}
 ---
 <Base title={title} description={`${t('library.notesFor')} ${title}.`}>
   <header class="page-head">
     <div class="crumbs"><a href={href(lang, '/library')}>{t('library.crumb')}</a> / {subject.id}</div>
     <h1>{title}</h1>
     <p>{description ?? sub}</p>
-    {topics.length > 0 && <div class="facts">{topics.map((tp) => <span>#{tp}</span>)}</div>}
-  </header>
-  <section class="section">
-    {rows.length === 0 ? (
-      <p class="empty">{t('library.empty')}</p>
-    ) : (
-      <ul class="rows">
-        {rows.map(({ note: n, title: nt, topics: ntp }) => (
-          <li class="row">
-            <div>
-              <a class="row-title" href={href(lang, `/library/${subject.id}/${noteSlug(n)}`)}>{nt}</a>
-              <p class="row-desc">{ntp.join(' · ')}</p>
-            </div>
-            <div class="row-meta">
-              {n.data.semester && <span>{n.data.semester}</span>}
-              <span class="chip">{n.data.language}</span>
-              {n.data.pdf && <span class="chip">pdf</span>}
-            </div>
-          </li>
-        ))}
-      </ul>
+    {(pdf || semester || rows.length > 0) && (
+      <div class="facts">
+        {semester && <span>{semester}</span>}
+        {rows.length > 0 && <span>{rows.length} {rows.length === 1 ? t('library.note') : t('library.notes')}</span>}
+        {pdf && <a href={pdf} download>{t('library.fullPdf')}</a>}
+      </div>
     )}
-  </section>
+  </header>
+  {rows.length === 0 ? (
+    <section class="section"><p class="empty">{t('library.empty')}</p></section>
+  ) : (
+    groups.map((g) => (
+      <section class="section">
+        <div class="section-header"><h2 class="section-title">{g.part ?? t('library.topicsTitle')}</h2></div>
+        <ul class="rows">
+          {g.rows.map(({ note: n, title: nt, topics: ntp, summary }) => (
+            <li class="row">
+              <div>
+                <a class="row-title" href={href(lang, `/library/${subject.id}/${noteSlug(n)}`)}>
+                  <span class="row-num">{topicNumber(n)}</span>{nt}
+                </a>
+                <p class="row-desc">{summary ?? ntp.join(' · ')}</p>
+              </div>
+              <div class="row-meta">
+                {n.data.language !== lang && <span class="chip">{n.data.language}</span>}
+                {n.data.pdf && <span class="chip">pdf</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  )}
 </Base>

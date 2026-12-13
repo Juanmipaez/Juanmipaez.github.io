@@ -1,7 +1,16 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../../../layouts/Base.astro';
-import { getNotes, getSubjects, noteSlug, noteText, subjectText } from '../../../../data/content';
+import {
+  getNotes,
+  getSubjects,
+  localizeHtml,
+  noteNeighbors,
+  noteSlug,
+  noteText,
+  subjectText,
+  topicNumber,
+} from '../../../../data/content';
 import { href, langFromParam, langPaths, useT } from '../../../../i18n';
 
 export async function getStaticPaths() {
@@ -17,27 +26,60 @@ export async function getStaticPaths() {
 const { note, subject } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
-const { pdf, tex, semester, language, updated } = note.data;
-const { title, topics } = noteText(note, lang);
+const { tex, semester, language, updated } = note.data;
+const pdf = note.data.pdf ?? subject.data.pdf;
+const { title, topics, part } = noteText(note, lang);
 const subjectTitle = subjectText(subject, lang).title;
-const { Content } = await render(note);
+const { headings } = await render(note);
+const html = localizeHtml(note.rendered?.html ?? '', lang);
+const toc = headings.filter((h) => h.depth === 2);
+const { prev, next } = await noteNeighbors(note);
+const noteHref = (n: typeof note) => href(lang, `/library/${subject.id}/${noteSlug(n)}`);
 ---
-<Base title={title} description={`${title}: ${subjectTitle}.`}>
+<Base title={`${title} · ${subjectTitle}`} description={`${title}: ${subjectTitle}.`}>
   <header class="page-head">
-    <div class="crumbs"><a href={href(lang, '/library')}>{t('library.crumb')}</a> / <a href={href(lang, `/library/${subject.id}`)}>{subject.id}</a></div>
+    <div class="crumbs">
+      <a href={href(lang, '/library')}>{t('library.crumb')}</a> /
+      <a href={href(lang, `/library/${subject.id}`)}>{subject.id}</a> / {topicNumber(note)}
+    </div>
     <h1>{title}</h1>
     <div class="facts">
       <span>{subjectTitle}</span>
+      {part && <span>{part}</span>}
       {semester && <span>{semester}</span>}
-      <span>{language}</span>
+      {language !== lang && <span>{language}</span>}
       {updated && <span>{t('library.updated')} {updated.toISOString().slice(0, 10)}</span>}
-      {pdf && <a href={pdf} download>pdf ↓</a>}
+      {pdf && <a href={pdf} download>{note.data.pdf ? 'pdf ↓' : t('library.fullPdf')}</a>}
       {tex && <a href={tex} target="_blank" rel="noopener noreferrer">{t('library.source')}</a>}
     </div>
     {topics.length > 0 && <div class="facts">{topics.map((tp) => <span>#{tp}</span>)}</div>}
     {language !== lang && <p class="page-note">{t('library.inLang')}</p>}
   </header>
-  <article class="prose" lang={language}>
-    <Content />
-  </article>
+
+  {toc.length > 1 && (
+    <nav class="note-toc" aria-label={t('library.contents')}>
+      <p class="note-toc-title">{t('library.contents')}</p>
+      <ol>
+        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </nav>
+  )}
+
+  <article class="prose note-body" lang={language} set:html={html} />
+
+  <nav class="note-pager" aria-label={t('library.topicsTitle')}>
+    {prev ? (
+      <a class="note-pager-link" href={noteHref(prev)} rel="prev">
+        <span class="note-pager-dir">← {t('library.prev')}</span>
+        <span class="note-pager-title">{topicNumber(prev)} · {noteText(prev, lang).title}</span>
+      </a>
+    ) : <span />}
+    <a class="note-pager-up" href={href(lang, `/library/${subject.id}`)}>{t('library.backToSubject')}</a>
+    {next ? (
+      <a class="note-pager-link note-pager-next" href={noteHref(next)} rel="next">
+        <span class="note-pager-dir">{t('library.next')} →</span>
+        <span class="note-pager-title">{topicNumber(next)} · {noteText(next, lang).title}</span>
+      </a>
+    ) : <span />}
+  </nav>
 </Base>

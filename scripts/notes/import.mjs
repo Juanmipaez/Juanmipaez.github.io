@@ -1,0 +1,512 @@
+#!/usr/bin/env node
+// Imports one subject's LaTeX notebook into the library.
+//
+//   node scripts/notes/import.mjs <subject-id> [--skip-pdf] [--skip-figs] [--only <NN>]
+//
+// Reads scripts/notes/subjects/<subject-id>.json, then:
+//   1. compiles the notebook with latexmk → public/notes/<id>/<id>.pdf (and keeps main.aux)
+//   2. reads \newlabel entries from the .aux, so references use the real numbers
+//   3. turns every \section (or \chapter) file into src/content/notes/<id>/<NN-slug>.md
+//      (pandoc + scripts/notes/display-math.lua), with numbered boxes, anchors and links
+//   4. renders TikZ pictures and included PDF figures to SVG → public/notes/<id>/fig/
+//   5. prints a report of what it could not translate
+//
+// The .tex is the source of truth: re-running regenerates the .md files. Fix problems in the
+// .tex or in the subject's .json. Only titleEn/topicsEn/partEn/summary/summaryEn are kept
+// from an existing .md (write them as JSON strings/arrays, as the script does).
+// Needs: latexmk (+ pdflatex/xelatex), pandoc, pdftocairo. See docs/NOTES_WORKFLOW.md.
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../..');
+
+// ---------------------------------------------------------------- CLI + config
+const args = process.argv.slice(2);
+const id = args.find((a) => !a.startsWith('--'));
+const flag = (name) => args.includes(`--${name}`);
+const onlyIdx = args.indexOf('--only');
+const only = onlyIdx >= 0 ? args[onlyIdx + 1] : undefined;
+if (!id) {
+  console.error('usage: node scripts/notes/import.mjs <subject-id> [--skip-pdf] [--skip-figs] [--only <NN>]');
+  process.exit(1);
+}
+const cfgPath = path.join(here, 'subjects', `${id}.json`);
+if (!fs.existsSync(cfgPath)) {
+  console.error(`no config: ${path.relative(root, cfgPath)}`);
+  process.exit(1);
+}
+const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+const expandHome = (p) => p.replace(/^~(?=\/|$)/, os.homedir());
+const source = expandHome(cfg.source);
+const level = cfg.level ?? 'section'; // what one note is: 'section' or 'chapter'
+const sub = level === 'chapter' ? 'section' : 'subsection'; // its subdivisions → h2 / topics
+const engine = cfg.engine ?? 'pdf'; // 'pdf' | 'xelatex' | 'lualatex'
+const lang = cfg.language ?? 'es';
+
+// Boxes: environment → how to show it. Subject configs add or override entries.
+//   kind: formal | intuition | alert | proof | plain   (CSS class nb-<kind>, see styles/components/notes.css)
+//   label: visible name; numbered: uses the shared result counter
+//   args: LaTeX arguments after \begin{env}: 'o' optional [..], 'm' mandatory {..}
+//   name: index of the argument shown as "(…)"; title: index of an argument that replaces the label
+//   src: index of an argument shown as a muted reference (e.g. the book), using cfg.srcFormat
+const defaultBoxes = {
+  definicion: { kind: 'formal', label: 'Definición', numbered: true, args: 'oo', name: 0, src: 1 },
+  teorema: { kind: 'formal', label: 'Teorema', numbered: true, args: 'oo', name: 0, src: 1 },
+  lema: { kind: 'formal', label: 'Lema', numbered: true, args: 'oo', name: 0, src: 1 },
+  proposicion: { kind: 'formal', label: 'Proposición', numbered: true, args: 'oo', name: 0, src: 1 },
+  corolario: { kind: 'formal', label: 'Corolario', numbered: true, args: 'oo', name: 0, src: 1 },
+  ejemplo: { kind: 'plain', label: 'Ejemplo', numbered: true, runIn: true, args: 'o', name: 0 },
+  observacion: { kind: 'plain', label: 'Observación', numbered: true, runIn: true, args: 'o', name: 0 },
+  idea: { kind: 'intuition', label: 'Idea', runIn: true, args: '' },
+  proof: { kind: 'proof', label: 'Prueba', runIn: true, args: 'o', title: 0 },
+};
+const boxes = { ...defaultBoxes, ...(cfg.boxes ?? {}) };
+for (const k of cfg.dropBoxes ?? []) delete boxes[k];
+
+const work = path.join(process.env.NOTES_WORKDIR ?? path.join(os.tmpdir(), 'juanmi-site-notes'), id);
+const outNotes = path.join(root, 'src/content/notes', id);
+const outPublic = path.join(root, 'public/notes', id);
+const outFigs = path.join(outPublic, 'fig');
+const report = { warnings: [], pandoc: [], refs: [], numbers: [], figs: [] };
+
+// ---------------------------------------------------------------- helpers
+const run = (cmd, argv, opts = {}) => {
+  const r = spawnSync(cmd, argv, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
+  if (r.error) throw new Error(`${cmd}: ${r.error.message}`);
+  return r;
+};
+const need = (cmd) => {
+  if (run('sh', ['-c', `command -v ${cmd}`]).status !== 0) {
+    console.error(`missing tool: ${cmd}`);
+    process.exit(1);
+  }
+};
+
+/** Index just after the group that opens at s[i] (s[i] is `open`), honouring nesting and \-escapes. */
+function groupEnd(s, i, open, close) {
+  let depth = 0;
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (c === '\\') { j++; continue; }
+    if (c === open) depth++;
+    else if (c === close && --depth === 0) return j + 1;
+  }
+  throw new Error(`unbalanced ${open}${close} near: ${s.slice(i, i + 60)}`);
+}
+
+/** Reads LaTeX arguments (spec like 'oo' or 'mo') starting at i. Returns { values, end }. */
+function readArgs(s, i, spec) {
+  const values = [];
+  let j = i;
+  for (const kind of spec) {
+    let k = j;
+    while (k < s.length && /[ \t]/.test(s[k])) k++;
+    if (s[k] === '\n' && kind === 'o') { values.push(undefined); continue; }
+    while (k < s.length && /\s/.test(s[k])) k++;
+    const open = kind === 'o' ? '[' : '{';
+    if (s[k] === open) {
+      const end = groupEnd(s, k, open, kind === 'o' ? ']' : '}');
+      values.push(s.slice(k + 1, end - 1));
+      j = end;
+    } else values.push(undefined);
+  }
+  return { values, end: j };
+}
+
+/** Removes % comments, except inside verbatim-like environments. */
+function stripComments(s, verbatimEnvs) {
+  const re = new RegExp(`\\\\begin\\{(${verbatimEnvs.join('|')})\\}[\\s\\S]*?\\\\end\\{\\1\\}`, 'g');
+  const kept = [];
+  s = s.replace(re, (m) => `\u0000${kept.push(m) - 1}\u0000`);
+  s = s
+    .split('\n')
+    .map((line) => {
+      for (let i = 0; i < line.length; i++) {
+        if (line[i] === '\\') { i++; continue; }
+        if (line[i] === '%') return line.slice(0, i).replace(/\s+$/, '') + (i === 0 ? '\u0001' : '');
+      }
+      return line;
+    })
+    .filter((l) => l !== '\u0001') // whole-line comments disappear
+    .join('\n');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => kept[+n]);
+}
+
+/** Ranges [start, end) of math in a LaTeX string. */
+function mathRanges(s) {
+  const out = [];
+  const re = /\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|(?<!\\)\$(?:\\\$|[^$])+?\$/g;
+  for (const m of s.matchAll(re)) out.push([m.index, m.index + m[0].length]);
+  return out;
+}
+const inRanges = (ranges, i) => ranges.some(([a, b]) => i >= a && i < b);
+
+/** LaTeX title → plain text for frontmatter (keeps $math$). */
+function plain(t) {
+  // \texorpdfstring{TeX}{text}: keep the text version
+  let s = t.replace(/\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$2');
+  for (let k = 0; k < 4; k++) s = s.replace(/\\(?:texttt|emph|textbf|textit|textsc|textsf|mathrm|text|en)\{([^{}]*)\}/g, '$1');
+  return s
+    .replace(/\\#/g, '#').replace(/\\&/g, '&').replace(/\\_/g, '_').replace(/\\%/g, '%')
+    .replace(/---/g, '—').replace(/--/g, '–').replace(/``|''/g, '"').replace(/~/g, ' ')
+    .replace(/\\ldots|\\dots/g, '…').replace(/\\[,;: ]/g, ' ')
+    .replace(/\\[a-zA-Z]+\*?/g, '').replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+const anchorId = (label) => label.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// ---------------------------------------------------------------- 0. tools + work dir
+need('latexmk');
+need('pandoc');
+need('pdftocairo');
+fs.mkdirSync(work, { recursive: true });
+const workSrc = path.join(work, 'src');
+const build = path.join(workSrc, 'build');
+
+// ---------------------------------------------------------------- 1. compile the PDF
+if (!flag('skip-pdf') || !fs.existsSync(path.join(build, 'main.aux'))) {
+  fs.rmSync(workSrc, { recursive: true, force: true });
+  fs.cpSync(source, workSrc, {
+    recursive: true,
+    filter: (p) => !/(^|\/)(build|\.git|\.vscode|verificacion)(\/|$)/.test(path.relative(source, p)),
+  });
+  const mainBase = path.basename(cfg.main ?? 'main.tex', '.tex');
+  if (mainBase !== 'main') fs.renameSync(path.join(workSrc, `${mainBase}.tex`), path.join(workSrc, 'main.tex'));
+  console.log(`compiling ${cfg.source}/${cfg.main ?? 'main.tex'} with ${engine}…`);
+  const r = run('latexmk', ['-norc', `-${engine}`, '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', '-outdir=build', 'main.tex'], { cwd: workSrc });
+  if (r.status !== 0) {
+    console.error(r.stdout.split('\n').filter((l) => /error|^!/i.test(l)).slice(0, 20).join('\n'));
+    console.error(`latexmk failed: see ${path.join(build, 'main.log')}`);
+    process.exit(1);
+  }
+  fs.mkdirSync(outPublic, { recursive: true });
+  fs.copyFileSync(path.join(build, 'main.pdf'), path.join(outPublic, `${id}.pdf`));
+  console.log(`  → public/notes/${id}/${id}.pdf`);
+}
+
+// ---------------------------------------------------------------- 2. labels from the .aux
+const labels = new Map(); // label → number as printed, e.g. "3.2"
+for (const f of fs.readdirSync(build).filter((f) => f.endsWith('.aux'))) {
+  const aux = fs.readFileSync(path.join(build, f), 'utf8');
+  for (const m of aux.matchAll(/\\newlabel\{([^}]+)\}\{\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g)) {
+    labels.set(m[1], plain(m[2]));
+  }
+}
+
+// ---------------------------------------------------------------- 3. which files, in which order
+const verbatimEnvs = ['verbatim', 'lstlisting', 'minted', ...(cfg.codeEnvs ? Object.keys(cfg.codeEnvs) : [])];
+const mainTex = stripComments(fs.readFileSync(path.join(workSrc, 'main.tex'), 'utf8'), verbatimEnvs);
+const preambleEnd = mainTex.indexOf('\\begin{document}');
+const sectionsDir = cfg.sections ?? 'secciones';
+const includeMacros = cfg.includeMacros ?? ['input', 'include'];
+const files = [];
+{
+  let part, appendix = false, counter = 0;
+  const re = new RegExp(`\\\\(part|appendix|${includeMacros.join('|')})\\b(?:\\{([^}]*)\\})?`, 'g');
+  for (const m of mainTex.slice(preambleEnd).matchAll(re)) {
+    if (m[1] === 'part') { part = plain(m[2] ?? ''); continue; }
+    if (m[1] === 'appendix') { appendix = true; counter = 0; continue; }
+    const name = (m[2] ?? '').replace(new RegExp(`^${sectionsDir}/`), '').replace(/\.tex$/, '');
+    const file = path.join(workSrc, sectionsDir, `${name}.tex`);
+    if (!fs.existsSync(file)) continue;
+    counter++;
+    const number = appendix ? String.fromCharCode(64 + counter) : String(counter);
+    const lead = name.match(/^(\d+)/);
+    const order = cfg.order?.[name] ?? (lead ? +lead[1] : 90 + counter);
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    files.push({ name, file, number, order, slug: String(slug), part, sourceFile: path.join(source, sectionsDir, `${name}.tex`) });
+  }
+}
+if (files.length === 0) { console.error(`no ${level} files found through main.tex`); process.exit(1); }
+
+// label → file it lives in (to build links)
+const sectionRe = level === 'chapter' ? /\\chapter\*?\s*(?:\[[^\]]*\])?\s*\{/ : /\\section\*?\s*(?:\[[^\]]*\])?\s*\{/;
+const labelHome = new Map();
+for (const f of files) {
+  const s = stripComments(fs.readFileSync(f.file, 'utf8'), verbatimEnvs);
+  for (const m of s.matchAll(/\\label\{([^}]+)\}/g)) labelHome.set(m[1], f);
+  // a label right after the title names the whole page: links to it get no #hash
+  const tm = s.match(sectionRe);
+  if (tm) {
+    const after = s.slice(groupEnd(s, tm.index + tm[0].length - 1, '{', '}'));
+    f.topLabel = after.match(/^\s*\\label\{([^}]+)\}/)?.[1];
+  }
+}
+
+// ---------------------------------------------------------------- macros pandoc should expand
+function extractMacros(texts) {
+  const defs = [];
+  const unsafe = /\\(par|color|textcolor|tcb|NewDocument|newenvironment|makebox|section|chapter|refstepcounter|if|fi|leftskip|hspace|vspace|smallskip|medskip|bigskip|needspace|index|detokenize|sffamily|bfseries|small|footnotesize|IfValueT|label)\b/;
+  const re = /\\(newcommand|renewcommand|providecommand|DeclareMathOperator)(\*?)\s*\{?\\([A-Za-z]+)\}?/g;
+  for (const t of texts) {
+    for (const m of t.matchAll(re)) {
+      try {
+        let j = m.index + m[0].length;
+        let nargs = '';
+        const opt = t.slice(j).match(/^\s*\[(\d)\]/);
+        if (opt) { nargs = `[${opt[1]}]`; j += opt[0].length; }
+        if (t.slice(j).match(/^\s*\[/)) continue; // default-valued optional args: skip
+        while (/\s/.test(t[j])) j++;
+        if (t[j] !== '{') continue;
+        const end = groupEnd(t, j, '{', '}');
+        const body = t.slice(j + 1, end - 1);
+        if (unsafe.test(body)) continue;
+        const name = m[3];
+        if (m[1] === 'DeclareMathOperator') defs.push([name, `\\newcommand{\\${name}}{\\operatorname${m[2]}{${body}}}`]);
+        else defs.push([name, `\\newcommand{\\${name}}${nargs}{${body}}`]);
+      } catch { /* malformed: skip */ }
+    }
+  }
+  const map = new Map(defs);
+  for (const [name, def] of Object.entries(cfg.macros ?? {})) map.set(name, def === null ? null : `\\newcommand{\\${name}}${def}`);
+  return [...map.values()].filter(Boolean).join('\n');
+}
+const preambleTexts = [mainTex.slice(0, preambleEnd), ...(cfg.macroFiles ?? []).map((f) => fs.readFileSync(path.join(workSrc, f), 'utf8'))];
+const macroPrelude = extractMacros(preambleTexts.map((t) => stripComments(t, verbatimEnvs)));
+
+// ---------------------------------------------------------------- figures (collected per file, rendered at the end)
+const figures = []; // { kind: 'tikz' | 'pdf', code | file, out }
+
+// ---------------------------------------------------------------- 4. convert each file
+fs.mkdirSync(outNotes, { recursive: true });
+const written = new Set();
+
+for (const f of files) {
+  if (only && !f.name.startsWith(only)) continue;
+  let s = stripComments(fs.readFileSync(f.file, 'utf8'), verbatimEnvs);
+  const markers = []; // index → HTML or text, filled in after pandoc
+  const mark = (html) => `NBMARK${markers.push(html) - 1}X`;
+  const block = (html) => `\n\n${mark(html)}\n\n`;
+
+  // literal fixes from the config, before anything else
+  for (const [from, to] of cfg.replace ?? []) s = s.replace(new RegExp(from, 'g'), to);
+  // layout-only commands: run-in \paragraph headings become bold, \qedhere goes (the ∎ is CSS)
+  s = s.replace(/\\paragraph\*?\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, '\\textbf{$1}');
+  s = s.replace(/\\qedhere\b/g, '');
+
+  // title (+ a label right after it: links to it point at the page itself)
+  const tm = s.match(sectionRe);
+  if (!tm) { report.warnings.push(`${f.name}: no \\${level}{…} found, skipped`); continue; }
+  const tEnd = groupEnd(s, tm.index + tm[0].length - 1, '{', '}');
+  const titleTex = s.slice(tm.index + tm[0].length, tEnd - 1);
+  s = s.slice(tEnd);
+  const topLabel = s.match(/^\s*\\label\{([^}]+)\}/);
+  if (topLabel) s = s.slice(topLabel[0].length);
+
+  // topics = the subdivisions' titles
+  const topics = [];
+  for (const m of s.matchAll(new RegExp(`\\\\${sub}\\*?\\s*(?:\\[[^\\]]*\\])?\\s*\\{`, 'g'))) {
+    topics.push(plain(s.slice(m.index + m[0].length, groupEnd(s, m.index + m[0].length - 1, '{', '}') - 1)));
+  }
+
+  // code environments → verbatim (pandoc turns verbatim into code blocks)
+  for (const env of Object.keys(cfg.codeEnvs ?? {})) {
+    s = s.replace(new RegExp(`\\\\begin\\{${env}\\}(\\[[^\\]]*\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g'), (_, _o, body) => `\\begin{verbatim}${body}\\end{verbatim}`);
+  }
+
+  // display-math environments → \[ … \] with \tag from the .aux, anchors before them
+  s = s.replace(/\\begin\{subequations\}|\\end\{subequations\}/g, '');
+  s = s.replace(/\\begin\{(equation|align|gather|multline|flalign)(\*?)\}([\s\S]*?)\\end\{\1\2\}/g, (_, env, star, body) => {
+    const ls = [...body.matchAll(/\\label\{([^}]+)\}/g)].map((m) => m[1]);
+    body = body.replace(/\\label\{[^}]+\}/g, '').replace(/\\(nonumber|notag)\b/g, '').trim();
+    if (env === 'align' || env === 'flalign') body = `\\begin{aligned}${body}\\end{aligned}`;
+    if (env === 'gather') body = `\\begin{gathered}${body}\\end{gathered}`;
+    if (env === 'multline') body = `\\begin{gathered}${body}\\end{gathered}`;
+    const tags = ls.map((l) => labels.get(l) ?? '?');
+    if (ls.length > 1) report.warnings.push(`${f.name}: one equation block has ${ls.length} labels (${ls.join(', ')}); shown as one tag`);
+    const tag = !star && ls.length ? `\\tag{${tags.join(', ')}}` : '';
+    const anchors = ls.map((l) => block(`<div class="eq-anchor" id="${anchorId(l)}"></div>`)).join('');
+    return `${anchors}\\[${body}${tag}\\]`;
+  });
+
+  // figures
+  let figN = 0;
+  const figMarker = (fig) => {
+    figN++;
+    const out = `${f.slug}-${figN}.svg`;
+    figures.push({ ...fig, out });
+    return block(`<figure class="nb-fig"><img src="/notes/${id}/fig/${out}" alt="Figura ${f.number}.${figN}" loading="lazy" /></figure>`);
+  };
+  s = s.replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, (code) => figMarker({ kind: 'tikz', code }));
+  s = s.replace(/\\includegraphics\s*(\[[^\]]*\])?\s*\{([^}]+)\}/g, (_, _o, file) => figMarker({ kind: 'pdf', file }));
+
+  // boxes: numbered in document order, like LaTeX's shared counter (reset per section)
+  let counter = 0;
+  const boxStack = [];
+  const boxNames = Object.keys(boxes).map((n) => n.replace('*', '\\*'));
+  const boxRe = new RegExp(`\\\\(begin|end)\\{(${boxNames.join('|')})\\}`, 'g');
+  let out = '';
+  let last = 0;
+  for (let m; (m = boxRe.exec(s)); ) {
+    const [tok, which, env] = m;
+    const b = boxes[env];
+    out += s.slice(last, m.index);
+    if (which === 'end') {
+      boxStack.pop();
+      out += block('</div>');
+      last = m.index + tok.length;
+      continue;
+    }
+    const { values, end } = readArgs(s, m.index + tok.length, b.args ?? '');
+    let rest = end;
+    const lab = s.slice(rest).match(/^\s*\\label\{([^}]+)\}/);
+    if (lab) rest += lab[0].length;
+    const number = b.numbered ? `${f.number}.${++counter}` : '';
+    if (lab && b.numbered && labels.has(lab[1]) && labels.get(lab[1]) !== number) {
+      report.numbers.push(`${f.name}: ${env} labelled ${lab[1]} is ${labels.get(lab[1])} in the PDF but counted as ${number}`);
+    }
+    const label = b.title !== undefined && values[b.title] ? null : b.label;
+    const titleText = label ? `${label}${number ? ' ' + number : ''}` : '';
+    const name = b.name !== undefined ? values[b.name] : b.title !== undefined ? values[b.title] : undefined;
+    const srcArg = b.src !== undefined ? values[b.src] : undefined;
+    const classes = [...new Set(['nb', `nb-${b.kind}`, `nb-${env.replace('*', '')}`])].join(' ');
+    const idAttr = lab ? ` id="${anchorId(lab[1])}"` : '';
+    boxStack.push(env);
+    out += block(`<div class="${classes}"${idAttr}>`);
+    // the title opens the first paragraph: NBTITLE…NBNAMEEND wraps a "(name)" that pandoc converts
+    const dot = b.runIn ? '.' : '';
+    const titleHtml = label ? `<span class="nb-title">${titleText}${name ? '' : dot}</span>` : '';
+    let head = mark(titleHtml);
+    if (name) head += label ? ` NBNAMESTART(${name})${dot}NBNAMEEND` : ` NBTITLESTART${name}${dot}NBTITLEEND`;
+    if (srcArg) head += ` NBSRCSTART${(cfg.srcFormat ?? '[#]').replace('#', srcArg)}NBSRCEND`;
+    out += `${head}${b.runIn ? ' ' : '\n\n'}`;
+    last = rest;
+  }
+  out += s.slice(last);
+  s = out;
+  if (boxStack.length) report.warnings.push(`${f.name}: unclosed boxes ${boxStack.join(', ')}`);
+
+  // \ref / \eqref → links (plain numbers inside math)
+  const ranges = mathRanges(s);
+  s = s.replace(/\\(eqref|ref|autoref|cref)\{([^}]+)\}/g, (m, kind, l, offset) => {
+    const num = labels.get(l);
+    if (num === undefined) { report.refs.push(`${f.name}: \\${kind}{${l}} not found in the .aux`); return '??'; }
+    const text = kind === 'eqref' ? `(${num})` : num;
+    if (inRanges(ranges, offset)) return text;
+    const home = labelHome.get(l);
+    const hash = home && home.topLabel === l ? '' : `#${anchorId(l)}`;
+    const url = !home || home === f ? hash || '#' : `/library/${id}/${home.slug}${hash}`;
+    return `\\href{${url}}{${text}}`;
+  });
+  s = s.replace(/\\pageref\{[^}]+\}/g, '');
+
+  // any other label → an anchor
+  s = s.replace(/\\label\{([^}]+)\}/g, (_, l) => block(`<div class="nb-anchor" id="${anchorId(l)}"></div>`));
+
+  // ---- pandoc
+  const doc = `${macroPrelude}\n${s}`;
+  const p = run('pandoc', [
+    '-f', 'latex', '-t', 'commonmark+tex_math_dollars+pipe_tables+footnotes',
+    '--wrap=none', '--verbose', `--lua-filter=${path.join(here, 'display-math.lua')}`,
+    ...(level === 'chapter' ? ['--shift-heading-level-by=1'] : []),
+  ], { input: doc });
+  if (p.status !== 0) { report.warnings.push(`${f.name}: pandoc failed: ${p.stderr.slice(0, 400)}`); continue; }
+  for (const line of p.stderr.split('\n')) if (/Skipped|WARNING|Could not/i.test(line)) report.pandoc.push(`${f.name}: ${line.trim()}`);
+
+  let md = p.stdout;
+  md = md.replace(/NBNAMESTART([\s\S]*?)NBNAMEEND/g, '<span class="nb-name">$1</span>');
+  md = md.replace(/NBTITLESTART([\s\S]*?)NBTITLEEND/g, '<span class="nb-title">$1</span>');
+  md = md.replace(/NBSRCSTART([\s\S]*?)NBSRCEND/g, '<span class="nb-src">$1</span>');
+  md = md.replace(/NBMARK(\d+)X/g, (_, n) => markers[+n]);
+  md = md.replace(/^(\s*)<span class="nb-title"><\/span>\s*/gm, '$1');
+  md = md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  const leftovers = md.match(/NB(MARK|NAME|TITLE|SRC)[A-Z0-9]*/g);
+  if (leftovers) report.warnings.push(`${f.name}: unreplaced markers ${[...new Set(leftovers)].join(', ')}`);
+
+  // ---- frontmatter (keep translations written by hand)
+  const outFile = path.join(outNotes, `${f.slug}.md`);
+  const keep = [];
+  if (fs.existsSync(outFile)) {
+    const old = fs.readFileSync(outFile, 'utf8').split(/^---$/m)[1] ?? '';
+    for (const line of old.split('\n')) if (/^(titleEn|titleEs|topicsEn|topicsEs|partEn|partEs|summary|summaryEn|summaryEs):/.test(line)) keep.push(line);
+  }
+  const q = JSON.stringify;
+  const fm = [
+    '---',
+    `# Generated by scripts/notes/import.mjs from ${path.relative(path.join(os.homedir(), 'Universidad'), f.sourceFile)}.`,
+    '# Edit the .tex (or scripts/notes/subjects/' + id + '.json) and re-run; only the translation/summary lines below survive.',
+    `title: ${q(plain(titleTex))}`,
+    `subject: ${id}`,
+    `order: ${f.order}`,
+    ...(f.part ? [`part: ${q(f.part)}`] : []),
+    `topics: ${q(topics)}`,
+    `language: ${lang}`,
+    ...(cfg.semester ? [`semester: ${q(cfg.semester)}`] : []),
+    `updated: ${fs.statSync(f.sourceFile).mtime.toISOString().slice(0, 10)}`,
+    ...keep,
+    'draft: false',
+    '---',
+    '',
+  ].join('\n');
+  fs.writeFileSync(outFile, fm + md);
+  written.add(`${f.slug}.md`);
+  console.log(`  ✓ ${f.number.padStart(2)} ${f.slug}.md  (${topics.length} topics, ${figN} figures)`);
+}
+
+// ---------------------------------------------------------------- 5. figures → SVG
+if (!flag('skip-figs') && figures.length) {
+  fs.mkdirSync(outFigs, { recursive: true });
+  const tikz = figures.filter((x) => x.kind === 'tikz');
+  if (tikz.length) {
+    const preamble = mainTex.slice(0, preambleEnd).replace(/\\documentclass(\[[^\]]*\])?\{[^}]*\}/, (m) => m.replace(/\{book\}|\{report\}/, '{article}'));
+    const doc = `${preamble}
+\\usepackage[active,tightpage]{preview}
+\\PreviewEnvironment{tikzpicture}
+\\setlength\\PreviewBorder{4pt}
+\\begin{document}
+${tikz.map((x) => x.code).join('\n\n')}
+\\end{document}
+`;
+    fs.writeFileSync(path.join(workSrc, 'figs.tex'), doc);
+    const r = run('latexmk', ['-norc', `-${engine}`, '-interaction=nonstopmode', '-outdir=build-figs', 'figs.tex'], { cwd: workSrc });
+    const pdf = path.join(workSrc, 'build-figs', 'figs.pdf');
+    if (!fs.existsSync(pdf)) report.figs.push(`TikZ figures did not compile (see ${path.join(workSrc, 'build-figs', 'figs.log')})`);
+    else {
+      if (r.status !== 0) report.figs.push(`figs.tex compiled with errors: check the TikZ SVGs (${path.join(workSrc, 'build-figs', 'figs.log')})`);
+      tikz.forEach((x, i) => {
+        const q = run('pdftocairo', ['-svg', '-f', String(i + 1), '-l', String(i + 1), pdf, path.join(outFigs, x.out)]);
+        if (q.status !== 0) report.figs.push(`${x.out}: pdftocairo failed`);
+      });
+    }
+  }
+  const dirs = [...(mainTex.slice(0, preambleEnd) + (cfg.macroFiles ?? []).map((m) => fs.readFileSync(path.join(workSrc, m), 'utf8')).join('\n'))
+    .matchAll(/\\graphicspath\{((?:\{[^}]*\})+)\}/g)].flatMap((m) => [...m[1].matchAll(/\{([^}]*)\}/g)].map((d) => d[1]));
+  for (const x of figures.filter((x) => x.kind === 'pdf')) {
+    const candidates = ['', sectionsDir + '/', ...dirs].flatMap((d) => [x.file, `${x.file}.pdf`].map((n) => path.join(workSrc, d, n)));
+    const file = candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+    if (!file) { report.figs.push(`${x.out}: image ${x.file} not found`); continue; }
+    if (/\.svg$/i.test(file)) fs.copyFileSync(file, path.join(outFigs, x.out));
+    else if (/\.pdf$/i.test(file)) {
+      if (run('pdftocairo', ['-svg', '-f', '1', '-l', '1', file, path.join(outFigs, x.out)]).status !== 0) report.figs.push(`${x.out}: pdftocairo failed on ${x.file}`);
+    } else report.figs.push(`${x.out}: ${x.file} is not a PDF/SVG; convert it by hand`);
+  }
+  console.log(`  → ${figures.length} figures in public/notes/${id}/fig/`);
+}
+
+// ---------------------------------------------------------------- 6. report
+if (!only) {
+  const stale = fs.readdirSync(outNotes).filter((n) => n.endsWith('.md') && !written.has(n));
+  if (stale.length) report.warnings.push(`not produced by this run (delete if they are old): ${stale.join(', ')}`);
+}
+const sections = [
+  ['warnings', report.warnings],
+  ['numbering differs from the PDF', report.numbers],
+  ['unresolved references', report.refs],
+  ['figures', report.figs],
+  ['pandoc skipped (usually layout commands; check anything that is content)', report.pandoc],
+];
+let problems = 0;
+console.log('\nreport');
+for (const [title, items] of sections) {
+  if (!items.length) continue;
+  problems += items.length;
+  console.log(`\n  ${title} (${items.length})`);
+  for (const it of [...new Set(items)].slice(0, 80)) console.log(`   - ${it}`);
+}
+if (!problems) console.log('  nothing to report');
+console.log('\nnext: npm run build, then grep -c katex-error over dist/ (see docs/NOTES_WORKFLOW.md)');

@@ -1,6 +1,6 @@
 // Small helpers so every page sorts, counts and translates content the same way.
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n';
+import { href, type Lang } from '../i18n';
 
 const statusRank = { building: 0, done: 1, archived: 2 } as const;
 
@@ -14,8 +14,28 @@ export async function getSubjects() {
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Published notes, sorted by subject and then by topic number. */
 export async function getNotes() {
-  return getCollection('notes', ({ data }) => !data.draft);
+  const all = await getCollection('notes', ({ data }) => !data.draft);
+  return all.sort(
+    (a, b) => a.data.subject.id.localeCompare(b.data.subject.id) || a.data.order - b.data.order || a.id.localeCompare(b.id)
+  );
+}
+
+/** The topics before and after this one in the same subject (for ← / → links). */
+export async function noteNeighbors(note: CollectionEntry<'notes'>) {
+  const siblings = (await getNotes()).filter((n) => n.data.subject.id === note.data.subject.id);
+  const i = siblings.findIndex((n) => n.id === note.id);
+  return { prev: i > 0 ? siblings[i - 1] : undefined, next: i >= 0 ? siblings[i + 1] : undefined };
+}
+
+/**
+ * Notes link to each other with root paths ("/library/<subject>/<note>#label"), which are
+ * the default-language URLs. On the other language's pages, point them at that language.
+ */
+export function localizeHtml(html: string, lang: Lang) {
+  const prefix = href(lang, '/library/');
+  return prefix === '/library/' ? html : html.replaceAll('href="/library/', `href="${prefix}`);
 }
 
 export function noteSlug(note: CollectionEntry<'notes'>) {
@@ -56,11 +76,16 @@ export function subjectText(subject: CollectionEntry<'subjects'>, lang: Lang) {
     : { title, sub: titleEn, description };
 }
 
-/** Note title/topics in the given language. The body stays in the note's own language. */
+/** Note title/topics/part/summary in the given language. The body stays in the note's own language. */
 export function noteText(note: CollectionEntry<'notes'>, lang: Lang) {
   const d = note.data;
-  if (lang === d.language) return { title: d.title, topics: d.topics };
+  if (lang === d.language) return { title: d.title, topics: d.topics, part: d.part, summary: d.summary };
   return lang === 'en'
-    ? { title: d.titleEn ?? d.title, topics: d.topicsEn ?? d.topics }
-    : { title: d.titleEs ?? d.title, topics: d.topicsEs ?? d.topics };
+    ? { title: d.titleEn ?? d.title, topics: d.topicsEn ?? d.topics, part: d.partEn ?? d.part, summary: d.summaryEn ?? d.summary }
+    : { title: d.titleEs ?? d.title, topics: d.topicsEs ?? d.topics, part: d.partEs ?? d.part, summary: d.summaryEs ?? d.summary };
+}
+
+/** "02" for topic 2: the number shown before a topic's title. */
+export function topicNumber(note: CollectionEntry<'notes'>) {
+  return String(note.data.order).padStart(2, '0');
 }

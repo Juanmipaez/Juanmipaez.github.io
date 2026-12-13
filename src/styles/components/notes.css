@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Library notes: a topic page converted from a LaTeX notebook
+   (pages/[...lang]/library/[subject]/[note].astro).
+   The markup inside .note-body comes from scripts/notes/import.mjs:
+     <div class="nb nb-formal nb-teorema" id="…">    numbered result boxes
+     <div class="nb nb-intuition …">                   idea / intuition boxes
+     <div class="nb nb-alert …">                       attacks, warnings
+     <div class="nb nb-proof">                         proofs (∎ at the end)
+     <div class="nb nb-plain …">                       examples, remarks (no box)
+     <div class="nb nb-note …">                        neutral side boxes (exercise tips)
+     <span class="nb-title">Teorema 2.1</span> <span class="nb-name">(…)</span> <span class="nb-src">[KC, …]</span>
+     <figure class="nb-fig"><img src="…svg"></figure>  TikZ / PDF figures
+   ========================================================================== */
+
+/* ---- contents (h2 list) ---- */
+.note-toc { margin-top: 28px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--figBg); max-width: 70ch; }
+.note-toc-title { margin: 0 0 6px; font-family: var(--fontMono); font-size: 12px; color: var(--accent2); }
+.note-toc ol { margin: 0; padding-left: 1.4em; font-size: .97rem; line-height: 1.6; }
+.note-toc a:hover { color: var(--accent); }
+
+/* ---- the body ---- */
+.note-body { padding-top: 28px; }
+.note-body :target { scroll-margin-top: 80px; }
+.note-body table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .95rem; margin: 1em 0; }
+.note-body th, .note-body td { padding: 4px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.note-body th { font-family: var(--fontMono); font-size: 12px; font-weight: 600; color: var(--muted); }
+.note-body .eq { display: block; }
+
+/* ---- boxes ---- */
+.note-body .nb { margin: 1.4em 0; }
+.note-body .nb > :first-child { margin-top: 0; }
+.note-body .nb > :last-child { margin-bottom: 0; }
+.note-body .nb-title { font-family: var(--fontMono); font-size: .82em; font-weight: 600; letter-spacing: .01em; margin-right: .35em; }
+.note-body .nb-name { color: var(--muted); }
+
+.note-body .nb-formal,
+.note-body .nb-intuition,
+.note-body .nb-alert {
+  padding: 12px 16px; border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0;
+  background: color-mix(in srgb, var(--accent) 3%, var(--bg)); /* ≤ 3% keeps links ≥ 4.5:1 */
+}
+.note-body .nb-formal .nb-title { color: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
+.note-body .nb-intuition { border-left-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 3%, var(--bg)); }
+.note-body .nb-intuition .nb-title { color: color-mix(in srgb, var(--accent2) 85%, var(--ink)); }
+.note-body .nb-alert { border-left-color: var(--ink); background: var(--figBg); }
+.note-body .nb-note { padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--figBg); border-radius: 0 var(--radius) var(--radius) 0; }
+.note-body .nb-note .nb-title { color: var(--muted); }
+
+/* formal boxes put the title on its own line (a paragraph); idea, proof and example titles run in */
+.note-body .nb-src { float: right; margin-left: 1em; font-family: var(--fontMono); font-size: .75em; color: var(--muted); }
+
+.note-body .nb-proof .nb-title { font-family: var(--fontBody); font-size: 1em; font-style: italic; font-weight: 400; }
+.note-body .nb-proof::after { content: '∎'; display: block; text-align: right; color: var(--muted); line-height: 1; }
+.note-body .nb-plain .nb-title { color: var(--ink); }
+.note-body .nb-plain.nb-observacion .nb-title { font-family: var(--fontBody); font-style: italic; font-weight: 400; font-size: 1em; }
+
+/* pseudocode and console blocks keep the terminal look from prose.css */
+.note-body pre.pseudo { white-space: pre; line-height: 1.5; }
+
+/* ---- figures: LaTeX figures are black ink, so they sit on paper in both themes ---- */
+.note-body .nb-fig { margin: 1.2em 0; padding: 14px; background: var(--figPaper); border: 1px solid var(--rule); border-radius: var(--radius); text-align: center; overflow-x: auto; }
+.note-body .nb-fig img { display: inline-block; max-width: 100%; height: auto; border-radius: 0; }
+.note-body .nb-fig figcaption { margin-top: 8px; font-size: .9rem; color: var(--figPaperInk); }
+
+/* ---- previous / next ---- */
+.note-pager {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
+  padding: 24px 0 56px; border-top: 1px solid var(--rule); max-width: 70ch;
+}
+.note-pager-link { display: flex; flex-direction: column; gap: 2px; }
+.note-pager-next { text-align: right; }
+.note-pager-dir, .note-pager-up { font-family: var(--fontMono); font-size: 12px; color: var(--accent); }
+.note-pager-title { font-size: .95rem; }
+.note-pager-link:hover .note-pager-title, .note-pager-up:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .note-body .nb-formal, .note-body .nb-intuition, .note-body .nb-alert, .note-body .nb-note { padding: 10px 12px; }
+  .note-body .nb-src { float: none; display: block; margin: 2px 0 0; }
+  .note-pager { grid-template-columns: 1fr 1fr; }
+  .note-pager-up { grid-column: 1 / -1; grid-row: 2; text-align: center; }
+}
