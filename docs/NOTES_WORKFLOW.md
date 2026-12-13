@@ -25,7 +25,8 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 6. Checks:
    ```bash
    npm run build
-   grep -rlc 'katex-error' dist/ | wc -l    # must be 0: math KaTeX could not render
+   grep -rl 'katex-error' dist/ | wc -l    # must be 0: math KaTeX could not parse
+   grep -rl 'cc0000' dist/ | wc -l         # must be 0: a command KaTeX doesn't know (shown in red)
    ```
 7. Show the diff, write the commit message, and Juanmi commits and opens the PR.
 
@@ -44,7 +45,10 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 | `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain`. `src` is the argument that holds a book reference: it is collected, never shown |
 | `dropBoxes` | default boxes to ignore |
 | `cite` | book citations: `{"key": "KC", "macros": ["libro"], "pattern": "…"}` (or an array, one per book). `macros` are one-argument commands whose argument is a place in the book (`\libro{§3.1, p.~79}`); `pattern` is a regex for citations typed as text, group 1 = the place (default `[KEY, …]`). See *Book references* below |
-| `codeEnvs` | environments shown as code blocks (e.g. `{"consola": "text"}`) |
+| `codeEnvs` | environments shown as code blocks (e.g. `{"consola": "text"}`); a `[title=…]` option becomes a small heading above the block |
+| `figMacros` | commands that draw a picture: `{"arreglo": {"args": "omm", "alt": 2}}`. Each call is compiled like a TikZ figure; `inline: true` puts it in the line or table cell as an `<img>`; `alt` is the argument used as alt text. `\newcommand`s defined inside a topic file are moved to the figures document |
+| `lines` | pseudocode line commands: `{"PL": "numbered", "PLfig": "plain", "PLs": "gap"}`. `\PL{level}{text}` becomes a numbered line indented by level; leading `\quad`s stay as gaps |
+| `stepMacro` | the command that opens a line with a step label (`\St{3}` → "Step 3:", hanging) |
 | `replace` | `[regex, replacement]` pairs applied to every topic file first |
 | `order` | `{file: number}` overrides for topic numbers (files without a leading number get 90+) |
 
@@ -55,3 +59,4 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 - TikZ pictures are compiled with the notebook's own preamble (`preview` package) and converted to SVG. `\includegraphics` PDFs are converted too. Figures sit on a light "paper" card in both themes (`--figPaper`).
 - **Book references.** Notes have no citations in the text: every `cite` match and every box `src` argument is removed (with the `; `, space or `()` it leaves behind) and summed up per topic in the frontmatter, e.g. `references: ["KC §3.1–3.5"]` (sections from `§3.1` or `Teo. 3.1.2`; pages only for places with no section). The topic page shows it as "based on: KC §3.1–3.5", linked to the subject page, which lists the full books from `references` in `src/content/subjects/<id>.md` (copy them from the notebook's `main.tex`/`.bib`; never fill in what isn't there). Internal links (`\ref`) are not citations and stay.
 - `\paragraph{X}` becomes bold run-in text and `\qedhere` is dropped (the ∎ comes from CSS).
+- `tabularx` becomes `tabular` (pandoc skips `tabularx`), and `@{…}` is dropped from `\multicolumn` specs. `\ensuremath` left inside math by a macro is removed (KaTeX doesn't have it).

@@ -1,0 +1,46 @@
+{
+  "source": "~/Universidad/Computacion_paralela/Teoria/documento",
+  "main": "main.tex",
+  "engine": "xelatex",
+  "sections": "capitulos",
+  "level": "chapter",
+  "includeMacros": ["capitulo"],
+  "language": "es",
+  "semester": "2026-II",
+  "macroFiles": ["preamble.tex"],
+  "macros": {
+    "Cm": "[1]{\\emph{#1}}",
+    "TODO": "[1]{\\textbf{[TODO: #1]}}",
+    "enspace": "{~}"
+  },
+  "dropBoxes": ["teorema", "lema", "proposicion", "corolario", "ejemplo", "observacion"],
+  "boxes": {
+    "definicion": { "kind": "formal", "label": "Definición", "args": "m", "name": 0 },
+    "recordar": { "kind": "formal", "label": "Lo que debes recordar", "args": "" },
+    "pseudo": { "kind": "formal", "label": "Pseudocódigo", "args": "o", "title": 0 },
+    "idea": { "kind": "intuition", "label": "Idea clave", "runIn": true, "args": "o", "title": 0 },
+    "advertencia": { "kind": "alert", "label": "Cuidado", "runIn": true, "args": "o", "title": 0 },
+    "complemento": { "kind": "note", "label": "Complemento (no está en las diapositivas)", "args": "o", "title": 0 },
+    "prueba": { "kind": "proof", "label": "Prueba de escritorio", "args": "o", "title": 0, "fold": true },
+    "pruebapropia": { "kind": "proof", "label": "Prueba elaborada para este documento (no es del profesor)", "args": "", "fold": true }
+  },
+  "codeEnvs": { "consola": "text" },
+  "lines": { "PL": "numbered", "PLfig": "plain", "PLs": "gap" },
+  "stepMacro": "St",
+  "figMacros": {
+    "arreglo": { "args": "omm", "alt": 2 },
+    "barras": { "args": "m", "inline": true },
+    "fila": { "args": "mm", "inline": true, "alt": 0 },
+    "cfila": { "args": "m" },
+    "arbolocho": { "args": "mmmm" }
+  },
+  "replace": [
+    ["\\\\algoritmo\\{([^}]*)\\}\\{([^}]*)\\}", "\\section{$1}\\label{alg:$2}"],
+    ["\\\\(begin|end)\\{tcbraster\\}(\\[[^\\]]*\\])?", ""],
+    ["\\\\begin\\{pseudo\\}\\[", "\\begin{pseudo}[Pseudocódigo"],
+    ["\\\\begin\\{prueba\\}\\[", "\\begin{prueba}[Prueba de escritorio"],
+    ["\\\\begin\\{recordar\\}", "\\begin{recordar}\\begin{itemize}"],
+    ["\\\\end\\{recordar\\}", "\\end{itemize}\\end{recordar}"],
+    ["language=OpenMP", "language=C"]
+  ]
+}
