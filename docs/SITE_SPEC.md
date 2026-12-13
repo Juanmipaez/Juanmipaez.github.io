@@ -10,8 +10,9 @@ It covers three things: **projects** (in progress and finished), a **library** o
 /projects                 grouped: building now / finished / archive
 /projects/[slug]          title, summary, status, stack, my part, links; body = README-style write-up
 /library                  subjects grouped by area (mathematics / computer science), note counts
-/library/[subject]        full-notebook pdf, numbered topics (grouped by part if any)
-/library/[subject]/[note] one topic of the notebook: KaTeX body, contents, ← prev / next →, pdf link
+/library/[subject]        full-notebook pdf, topic cards (number, subtopics, theorem/example counts, min read)
+/library/[subject]/[note] one topic: contents | body | margin ideas (≥ 1100px), folded proofs, reading level
+                          (summary / full / with proofs), ← prev / next →, pdf link
 /about                    bio, experience, education, CV (EN/ES), contact
 /404                      "no such file or directory"
 (later) /writing          blog posts, once 2–3 exist

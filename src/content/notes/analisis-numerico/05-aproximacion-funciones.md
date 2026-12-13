@@ -37,9 +37,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Si $p_n$ y $q_n$ interpolan los datos, $h=p_n-q_n$ tiene grado $\le n$ y $h(x_i)=0$ para los $n+1$ puntos distintos $x_i$. Un polinomio no nulo de grado $\le n$ tiene a lo sumo $n$ raíces, así que $h\equiv0$.
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Si $p_n$ y $q_n$ interpolan los datos, $h=p_n-q_n$ tiene grado $\le n$ y $h(x_i)=0$ para los $n+1$ puntos distintos $x_i$. Un polinomio no nulo de grado $\le n$ tiene a lo sumo $n$ raíces, así que $h\equiv0$.
 
 Para la existencia, escribimos $p_n(x)=a_0+a_1x+\dots+a_nx^n$. Las condiciones $p_n(x_i)=y_i$ son el sistema
 
@@ -56,7 +60,7 @@ $$
 
 Con $y=0$ la única solución es $a=0$ (por la unicidad, el único interpolante de datos nulos es el polinomio cero). Luego $V$ es invertible y el sistema tiene solución para todo $y$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -123,9 +127,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Si $x$ es un nodo, ambos lados son $0$. Sea $x\neq x_i$ para todo $i$, y sean
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Si $x$ es un nodo, ambos lados son $0$. Sea $x\neq x_i$ para todo $i$, y sean
 
 $$
 w(t)=\prod_{i=0}^{n}(t-x_i),\qquad
@@ -142,7 +150,7 @@ $$
 
 que es la fórmula buscada.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -189,9 +197,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> De $\cos(A\pm B)=\cos A\cos B\mp\sin A\sin B$ se obtiene
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+De $\cos(A\pm B)=\cos A\cos B\mp\sin A\sin B$ se obtiene
 
 $$
 \cos(n+1)\theta+\cos(n-1)\theta=2\cos\theta\cos n\theta.
@@ -199,7 +211,7 @@ $$
 
 Con $\theta=\arccos x$ (es decir, $x=\cos\theta$) esto dice que $f_n(x)=\cos(n\arccos x)$ cumple $f_{n+1}=2xf_n-f_{n-1}$, y además $f_0=1$, $f_1=x$. Como la recurrencia determina la sucesión, $f_n=T_n$.
 
-</div>
+</div></details>
 
 De la forma cerrada y de la recurrencia salen las propiedades que se usan:
 
@@ -243,9 +255,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Supongamos $|p(x)|<2^{1-n}$ para todo $x\in[-1,1]$. Sean $q=2^{1-n}T_n$ y $x_i=\cos(i\pi/n)$, $0\le i\le n$. Por la Proposición [5.10](#prop-cheb)(ii), $q(x_i)=(-1)^i2^{1-n}$, luego
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Supongamos $|p(x)|<2^{1-n}$ para todo $x\in[-1,1]$. Sean $q=2^{1-n}T_n$ y $x_i=\cos(i\pi/n)$, $0\le i\le n$. Por la Proposición [5.10](#prop-cheb)(ii), $q(x_i)=(-1)^i2^{1-n}$, luego
 
 $$
 (-1)^i\bigl(q(x_i)-p(x_i)\bigr)=2^{1-n}-(-1)^ip(x_i)>0,
@@ -254,7 +270,7 @@ $$
 
 Así $q-p$ alterna de signo en los $n+1$ puntos $x_0>x_1>\dots>x_n$ y, por el teorema del valor intermedio, tiene al menos $n$ raíces en $(-1,1)$. Pero $p$ y $q$ son mónicos de grado $n$, así que $q-p$ tiene grado $\le n-1$ y no es nulo (pues $q-p\neq0$ en los $x_i$). Contradicción.
 
-</div>
+</div></details>
 
 Aplicado a $\prod_{i=0}^{n}(x-x_i)$, que es mónico de grado $n+1$, el Teorema [5.11](#teo-monicos) dice cuál es el menor valor posible del factor del error que depende de los nodos, y qué nodos lo alcanzan:
 
@@ -278,12 +294,16 @@ Además, ninguna otra elección de nodos en $[-1,1]$ da un factor menor que $2^{
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por el Teorema [5.5](#teo-error-interp), $\|f-p_n\|_\infty\le\frac{1}{(n+1)!}\|f^{(n+1)}\|_\infty
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por el Teorema [5.5](#teo-error-interp), $\|f-p_n\|_\infty\le\frac{1}{(n+1)!}\|f^{(n+1)}\|_\infty
   \max_{|x|\le1}\bigl|\prod_{i=0}^{n}(x-x_i)\bigr|$. El producto es mónico de grado $n+1$, así que por el Teorema [5.11](#teo-monicos) su máximo es $\ge2^{-n}$ para cualquier elección de nodos. Si los $x_i$ son los ceros de $T_{n+1}$, el producto es exactamente $2^{-n}T_{n+1}$ (mismos ceros, ambos mónicos), cuyo máximo es $2^{-n}$ por la Proposición [5.10](#prop-cheb)(i).
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -365,9 +385,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sean $p_n$ el interpolante de $f$ en $x_0,\dots,x_n$, $p_{n-1}$ el de $x_0,\dots,x_{n-1}$ y $q$ el de $x_1,\dots,x_n$ (ambos de grado $\le n-1$). Afirmamos que
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sean $p_n$ el interpolante de $f$ en $x_0,\dots,x_n$, $p_{n-1}$ el de $x_0,\dots,x_{n-1}$ y $q$ el de $x_1,\dots,x_n$ (ambos de grado $\le n-1$). Afirmamos que
 
 $$
 p_n(x)=q(x)+\frac{x-x_n}{x_n-x_0}\bigl[q(x)-p_{n-1}(x)\bigr].
@@ -377,7 +401,7 @@ El lado derecho tiene grado $\le n$; basta ver que interpola a $f$ en los $n+1$ 
 
 El coeficiente de $x^n$ a la izquierda es $f[x_0,\dots,x_n]$ y a la derecha es $\bigl(f[x_1,\dots,x_n]-f[x_0,\dots,x_{n-1}]\bigr)/(x_n-x_0)$.
 
-</div>
+</div></details>
 
 Con esto se arma la *tabla de diferencias divididas*: cada columna se calcula de la anterior, y los coeficientes de Newton quedan en la fila de arriba.
 
@@ -423,11 +447,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Ambas son el coeficiente de $x^n$ del interpolante de $f$ en el mismo conjunto de nodos, que es único (Teorema [5.1](#teo-interp)).
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Ambas son el coeficiente de $x^n$ del interpolante de $f$ en el mismo conjunto de nodos, que es único (Teorema [5.1](#teo-interp)).
+
+</div></details>
 
 <div class="nb nb-formal nb-teorema" id="teo-error-newton">
 
@@ -447,9 +475,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $q$ el polinomio de grado $\le n+1$ que interpola a $f$ en $x_0,\dots,x_n,t$. Por la forma de Newton,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $q$ el polinomio de grado $\le n+1$ que interpola a $f$ en $x_0,\dots,x_n,t$. Por la forma de Newton,
 
 $$
 q(x)=p_n(x)+f[x_0,\dots,x_n,t]\prod_{j=0}^{n}(x-x_j).
@@ -457,7 +489,7 @@ $$
 
 Evaluando en $x=t$ y usando $q(t)=f(t)$ se obtiene la fórmula.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-teorema" id="teo-difdiv-deriv">
 
@@ -477,9 +509,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $p_{n-1}$ el interpolante de $f$ en $x_0,\dots,x_{n-1}$. Por el Teorema [5.5](#teo-error-interp) existe $\xi\in(a,b)$ con
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $p_{n-1}$ el interpolante de $f$ en $x_0,\dots,x_{n-1}$. Por el Teorema [5.5](#teo-error-interp) existe $\xi\in(a,b)$ con
 
 $$
 f(x_n)-p_{n-1}(x_n)=\frac{f^{(n)}(\xi)}{n!}\prod_{j=0}^{n-1}(x_n-x_j),
@@ -493,7 +529,7 @@ $$
 
 El producto no es cero porque los nodos son distintos; se cancela.
 
-</div>
+</div></details>
 
 ## Interpolación de Hermite
 
@@ -529,11 +565,15 @@ Existe un único polinomio $p$ de grado $\le m$ que cumple las condiciones de He
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Si todos los $c_{ij}$ son $0$, entonces $p$ tiene una raíz de multiplicidad $k_i$ en cada $x_i$, así que es múltiplo de $q(x)=\prod_{i=0}^{n}(x-x_i)^{k_i}$, que tiene grado $m+1$. Como $\operatorname{gr}p\le m$, debe ser $p=0$. Luego la matriz del sistema es invertible y hay solución única para cualquier dato.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Si todos los $c_{ij}$ son $0$, entonces $p$ tiene una raíz de multiplicidad $k_i$ en cada $x_i$, así que es múltiplo de $q(x)=\prod_{i=0}^{n}(x-x_i)^{k_i}$, que tiene grado $m+1$. Como $\operatorname{gr}p\le m$, debe ser $p=0$. Luego la matriz del sistema es invertible y hay solución única para cualquier dato.
+
+</div></details>
 
 **Nodos repetidos.** La forma de Newton sirve si se permite repetir nodos. Por el Teorema [5.22](#teo-difdiv-deriv), al juntar $k+1$ nodos en $x_0$ se obtiene en el límite
 
@@ -580,11 +620,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Para $x$ no nodo, sea $\phi=f-p-\lambda w$ con $\lambda$ tal que $\phi(x)=0$. $\phi$ se anula en $x,x_0,\dots,x_n$ ($n+2$ puntos); por Rolle, $\phi'$ tiene $n+1$ ceros distintos de los nodos, y además $\phi'(x_i)=0$. Así $\phi'$ tiene $2n+2$ ceros, y aplicando Rolle $2n+1$ veces más, $\phi^{(2n+2)}(\xi)=0$ para algún $\xi$. Como $p^{(2n+2)}=0$ y $w^{(2n+2)}=(2n+2)!$, se despeja como antes.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Para $x$ no nodo, sea $\phi=f-p-\lambda w$ con $\lambda$ tal que $\phi(x)=0$. $\phi$ se anula en $x,x_0,\dots,x_n$ ($n+2$ puntos); por Rolle, $\phi'$ tiene $n+1$ ceros distintos de los nodos, y además $\phi'(x_i)=0$. Así $\phi'$ tiene $2n+2$ ceros, y aplicando Rolle $2n+1$ veces más, $\phi^{(2n+2)}(\xi)=0$ para algún $\xi$. Como $p^{(2n+2)}=0$ y $w^{(2n+2)}=(2n+2)!$, se despeja como antes.
+
+</div></details>
 
 ## Interpolación segmentaria (splines)
 
@@ -675,9 +719,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Como $S_i''$ es lineal con $S_i''(t_i)=z_i$ y $S_i''(t_{i+1})=z_{i+1}$,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Como $S_i''$ es lineal con $S_i''(t_i)=z_i$ y $S_i''(t_{i+1})=z_{i+1}$,
 
 $$
 S_i''(t)=\frac{z_i}{h_i}(t_{i+1}-t)+\frac{z_{i+1}}{h_i}(t-t_i).
@@ -701,7 +749,7 @@ $$
 
 Igualando ($S'$ continua en $t_i$, $1\le i\le n-1$) y multiplicando por $6$ se obtiene la ecuación del enunciado.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -727,9 +775,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $g=f-S$; entonces $g(t_i)=0$ para $0\le i\le n$, y
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $g=f-S$; entonces $g(t_i)=0$ para $0\le i\le n$, y
 
 $$
 \int_a^b(f'')^2=\int_a^b(g'')^2+2\int_a^bS''g''+\int_a^b(S'')^2
@@ -752,7 +804,7 @@ $$
 
 pues $S''(a)=S''(b)=0$ (spline natural).
 
-</div>
+</div></details>
 
 Como $|f''|$ aproxima la curvatura de $y=f(x)$, el teorema dice que entre todas las interpolantes de clase $C^2$, el spline natural es la de menor curvatura (la más suave) en el sentido de $\int(f'')^2$.
 
@@ -764,11 +816,15 @@ La misma desigualdad vale si $S$ es el spline cúbico sujeto con $S'(a)=f'(a)$ y
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> En la prueba anterior todo es igual hasta $\int_a^bS''g''=S''(b)g'(b)-S''(a)g'(a)$. Ahora $g'(a)=f'(a)-S'(a)=0$ y $g'(b)=f'(b)-S'(b)=0$, así que el término es cero.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+En la prueba anterior todo es igual hasta $\int_a^bS''g''=S''(b)g'(b)-S''(a)g'(a)$. Ahora $g'(a)=f'(a)-S'(a)=0$ y $g'(b)=f'(b)-S'(b)=0$, así que el término es cero.
+
+</div></details>
 
 ## Mejor aproximación: mínimos cuadrados
 
@@ -806,9 +862,13 @@ Si $G$ es un subespacio de dimensión finita de un espacio normado $E$, todo $f\
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $f\in E$. Como $0\in G$, cualquier candidato debe cumplir $\|f-g\|\le\|f-0\|=\|f\|$, así que basta buscar en
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $f\in E$. Como $0\in G$, cualquier candidato debe cumplir $\|f-g\|\le\|f-0\|=\|f\|$, así que basta buscar en
 
 $$
 K=\{g\in G:\ \|f-g\|\le\|f\|\}.
@@ -816,7 +876,7 @@ $$
 
 $K$ es cerrado (preimagen de $[0,\|f\|]$ por la función continua $g\mapsto\|f-g\|$) y acotado ($\|g\|\le\|g-f\|+\|f\|\le2\|f\|$). Como $G$ tiene dimensión finita, los cerrados y acotados de $G$ son compactos, luego $K$ es compacto y la función continua $g\mapsto\|f-g\|$ alcanza su mínimo en $K$. Ese mínimo es $\operatorname{dist}(f,G)$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -864,9 +924,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> ($\Leftarrow$) Si $f-g\perp G$ y $h\in G$, entonces $g-h\in G$ y
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+($\Leftarrow$) Si $f-g\perp G$ y $h\in G$, entonces $g-h\in G$ y
 
 $$
 \|f-h\|^2=\|(f-g)+(g-h)\|^2=\|f-g\|^2+\|g-h\|^2\ge\|f-g\|^2.
@@ -881,7 +945,7 @@ $$
 
 tiene un mínimo en $\lambda=0$, luego $d'(0)=-2\langle f-g,h\rangle=0$. Como $h\in G$ es arbitrario, $f-g\perp G$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -932,9 +996,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por el Teorema [5.36](#teo-ortogonalidad), $g=\sum_ic_ig_i$ es la mejor aproximación si y solo si $\langle f-g,g_j\rangle=0$ para cada $j$. Pero
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por el Teorema [5.36](#teo-ortogonalidad), $g=\sum_ic_ig_i$ es la mejor aproximación si y solo si $\langle f-g,g_j\rangle=0$ para cada $j$. Pero
 
 $$
 \Bigl\langle f-\sum_{i=1}^{n}c_ig_i,\,g_j\Bigr\rangle
@@ -944,6 +1012,6 @@ $$
 
 que es cero si y solo si $c_j=\langle f,g_j\rangle$.
 
-</div>
+</div></details>
 
 Las bases ortonormales se obtienen con Gram–Schmidt; aplicado a $1,x,x^2,\dots$ da una recurrencia de tres términos, que en $[-1,1]$ con $w=1$ produce los polinomios de Legendre y con $w=1/\sqrt{1-x^2}$ los de Chebyshev.

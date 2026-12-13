@@ -80,11 +80,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $u_{xx}v=(u_xv)_x-u_xv_x$ y lo mismo en $y$. Por Green, $\iint(P_x+Q_y)=\oint(P\,dy-Q\,dx)$ con $P=u_xv$, $Q=u_yv$, que es $0$ porque $v=0$ en la frontera. Queda $\langle\nabla^2u,v\rangle=-\iint(u_xv_x+u_yv_y)$, simétrico. Con $v=u$: $\iint(u_x^2+u_y^2)\ge0$, y si es $0$, $u$ es constante, luego $u\equiv0$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+$u_{xx}v=(u_xv)_x-u_xv_x$ y lo mismo en $y$. Por Green, $\iint(P_x+Q_y)=\oint(P\,dy-Q\,dx)$ con $P=u_xv$, $Q=u_yv$, que es $0$ porque $v=0$ en la frontera. Queda $\langle\nabla^2u,v\rangle=-\iint(u_xv_x+u_yv_y)$, simétrico. Con $v=u$: $\iint(u_x^2+u_y^2)\ge0$, y si es $0$, $u$ es constante, luego $u\equiv0$.
+
+</div></details>
 
 Así $[u,v]:=\iint_\Omega(u_xv_x+u_yv_y)$ es un producto interno en $V$ (*producto de energía*).
 
@@ -108,12 +112,16 @@ y la matriz $K=([u_i,u_j])$ (*de rigidez*) es simétrica definida positiva.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por el Teorema [5.36](/library/analisis-numerico/05-aproximacion-funciones#teo-ortogonalidad) en $(V,[\cdot,\cdot])$: $[u-\sum c_ju_j,u_i]=0$, o sea $\sum c_j[u_j,u_i]=[u,u_i]
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por el Teorema [5.36](/library/analisis-numerico/05-aproximacion-funciones#teo-ortogonalidad) en $(V,[\cdot,\cdot])$: $[u-\sum c_ju_j,u_i]=0$, o sea $\sum c_j[u_j,u_i]=[u,u_i]
   =\langle-\nabla^2u,u_i\rangle=-\langle f,u_i\rangle$. $K$ es una matriz de Gram de funciones l. i.: simétrica definida positiva.
 
-</div>
+</div></details>
 
 Es lo mismo que Galerkin clásico (por el Teorema [8.4](#teo-laplaciano), $\langle u_i,\nabla^2u_j\rangle=-[u_i,u_j]$), y el sistema se resuelve con Cholesky o gradiente conjugado.
 
@@ -158,11 +166,15 @@ Los $c_i$ son los valores nodales de la aproximación: $u_h(x_i)=c_i$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $[\varphi_i,\varphi_i]=\int(\varphi_i')^2=2h\cdot\frac1{h^2}$; $\varphi_i'\varphi_{i+1}'=-\frac1{h^2}$ solo en $[x_i,x_{i+1}]$; los demás soportes no se cruzan. Lo demás es el Teorema [8.5](#teo-ritz).
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+$[\varphi_i,\varphi_i]=\int(\varphi_i')^2=2h\cdot\frac1{h^2}$; $\varphi_i'\varphi_{i+1}'=-\frac1{h^2}$ solo en $[x_i,x_{i+1}]$; los demás soportes no se cruzan. Lo demás es el Teorema [8.5](#teo-ritz).
+
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 

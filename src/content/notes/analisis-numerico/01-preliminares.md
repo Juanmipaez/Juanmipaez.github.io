@@ -47,9 +47,13 @@ para algún $\xi$ entre $c$ y $x$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Si $x=c$ no hay nada que probar. Fijemos $x\neq c$, sea $P_n(t)=\sum_{k=0}^{n}\frac{f^{(k)}(c)}{k!}(t-c)^k$ y definamos $M$ por $f(x)=P_n(x)+M(x-c)^{n+1}$. Consideremos
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Si $x=c$ no hay nada que probar. Fijemos $x\neq c$, sea $P_n(t)=\sum_{k=0}^{n}\frac{f^{(k)}(c)}{k!}(t-c)^k$ y definamos $M$ por $f(x)=P_n(x)+M(x-c)^{n+1}$. Consideremos
 
 $$
 g(t)=f(t)-P_n(t)-M(t-c)^{n+1},\qquad t\in[a,b].
@@ -65,7 +69,7 @@ Como $P_n^{(k)}(c)=f^{(k)}(c)$ para $k\le n$, se tiene $g(c)=g'(c)=\cdots=g^{(n)
 
 Rolle se puede aplicar a cada $g^{(k)}$, $k\le n$, porque $g^{(n)}$ es continua en $[a,b]$ y $g^{(n+1)}$ existe en $(a,b)$. Finalmente, $P_n^{(n+1)}\equiv 0$ y $\frac{d^{n+1}}{dt^{n+1}}(t-c)^{n+1}=(n+1)!$, así que $0=g^{(n+1)}(\xi_{n+1})=f^{(n+1)}(\xi_{n+1})-(n+1)!\,M$. Con $\xi=\xi_{n+1}$ se obtiene $M=f^{(n+1)}(\xi)/(n+1)!$.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-corolario">
 
@@ -258,9 +262,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sean $\alpha=\min_{[a,b]}u$ y $\beta=\max_{[a,b]}u$, que existen por continuidad. Como $v\ge0$, $\alpha v\le uv\le\beta v$; integrando y llamando $I=\int_a^b v$,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sean $\alpha=\min_{[a,b]}u$ y $\beta=\max_{[a,b]}u$, que existen por continuidad. Como $v\ge0$, $\alpha v\le uv\le\beta v$; integrando y llamando $I=\int_a^b v$,
 
 $$
 \alpha I\le\int_a^b uv\le\beta I.
@@ -268,7 +276,7 @@ $$
 
 Si $I=0$, entonces $v\equiv0$ (es continua y no negativa) y cualquier $\xi$ sirve. Si $I>0$, entonces $\alpha\le\frac1I\int_a^b uv\le\beta$, y por el teorema del valor intermedio existe $\xi\in[a,b]$ con $u(\xi)=\frac1I\int_a^b uv$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 

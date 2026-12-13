@@ -51,9 +51,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por construcción,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por construcción,
 
 $$
 a_0\le a_1\le\cdots\le a_n\le b_n\le\cdots\le b_1\le b_0,
@@ -77,7 +81,7 @@ $$
 
 lo que además da $c_n\to r$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -166,9 +170,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Restando $r$ a la fórmula de Newton,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Restando $r$ a la fórmula de Newton,
 
 $$
 e_{n+1}=e_n-\frac{f(x_n)}{f'(x_n)}=\frac{e_nf'(x_n)-f(x_n)}{f'(x_n)}.
@@ -182,7 +190,7 @@ $$
 
 así que $e_nf'(x_n)-f(x_n)=\frac12f''(\xi_n)e_n^2$. Basta sustituir.
 
-</div>
+</div></details>
 
 Si $x_n\to r$ y $r$ es simple, entonces $e_{n+1}\approx\frac{f''(r)}{2f'(r)}\,e_n^2$: en cada paso se duplica aproximadamente el número de cifras correctas.
 
@@ -204,9 +212,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Como $f'(r)\neq0$ y $f'$ es continua, existe $\varepsilon>0$ tal que $I=[r-\varepsilon,r+\varepsilon]\subset[a,b]$ y $f'\neq0$ en $I$. Sea
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Como $f'(r)\neq0$ y $f'$ es continua, existe $\varepsilon>0$ tal que $I=[r-\varepsilon,r+\varepsilon]\subset[a,b]$ y $f'\neq0$ en $I$. Sea
 
 $$
 M=\frac{\max_{x\in I}|f''(x)|}{2\min_{x\in I}|f'(x)|}
@@ -228,7 +240,7 @@ $$
 
 Como $M|e_0|<1$, el lado derecho tiende a $0$, luego $x_n\to r$.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-teorema" id="teo-newton-convexa">
 
@@ -244,9 +256,13 @@ Si $f\in C^2(\mathbb{R})$, $f'>0$, $f''>0$ y $f$ tiene un cero $r$, entonces el 
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $f$ es estrictamente creciente, así que el cero es único. Por el Lema [3.7](#lema-error-newton), $e_{n+1}=\frac{f''(\xi_n)}{2f'(x_n)}e_n^2\ge0$, luego $x_n\ge r$ para $n\ge1$. Entonces $f(x_n)\ge f(r)=0$ y
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$f$ es estrictamente creciente, así que el cero es único. Por el Lema [3.7](#lema-error-newton), $e_{n+1}=\frac{f''(\xi_n)}{2f'(x_n)}e_n^2\ge0$, luego $x_n\ge r$ para $n\ge1$. Entonces $f(x_n)\ge f(r)=0$ y
 
 $$
 x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}\le x_n\qquad(n\ge1).
@@ -254,7 +270,7 @@ $$
 
 La sucesión $(x_n)_{n\ge1}$ es decreciente y acotada inferiormente por $r$, así que converge a algún $x^*$. Tomando límite en la fórmula de Newton (con $f,f'$ continuas y $f'(x^*)>0$), $x^*=x^*-f(x^*)/f'(x^*)$, de donde $f(x^*)=0$ y $x^*=r$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -354,9 +370,13 @@ Sea $C\subset\mathbb{R}$ cerrado y $F:C\to C$ contractiva. Entonces $F$ tiene un
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por la contracción,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por la contracción,
 
 $$
 |x_n-x_{n-1}|=|F(x_{n-1})-F(x_{n-2})|\le\lambda|x_{n-1}-x_{n-2}|
@@ -368,7 +388,7 @@ Entonces $\sum_{n\ge1}|x_n-x_{n-1}|\le|x_1-x_0|\sum_{n\ge1}\lambda^{n-1}
 
 Unicidad: si $s\neq p$ son puntos fijos, $|s-p|=|F(s)-F(p)|\le\lambda|s-p|$ da $\lambda\ge1$, una contradicción.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-corolario" id="cor-cotas-banach">
 
@@ -384,9 +404,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Para $m>n$, por la desigualdad triangular y la prueba anterior,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Para $m>n$, por la desigualdad triangular y la prueba anterior,
 
 $$
 |x_m-x_n|\le\sum_{k=n+1}^{m}|x_k-x_{k-1}|
@@ -396,7 +420,7 @@ $$
 
 Haciendo $m\to\infty$ se obtiene (i). Para (ii), se aplica (i) con $n=1$ a la sucesión que empieza en $x_{n-1}$.
 
-</div>
+</div></details>
 
 La cota (i) dice cuántos pasos dar antes de empezar; la (ii) sirve como criterio de parada, con información ya calculada.
 
@@ -427,11 +451,15 @@ Sea $F$ de clase $C^1$ cerca de un punto fijo $s$, con $|F'(s)|<1$. Entonces exi
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Tomemos $\lambda$ con $|F'(s)|<\lambda<1$. Por continuidad de $F'$, existe $\delta>0$ con $|F'|\le\lambda$ en $I=[s-\delta,s+\delta]$; así $F$ es contractiva en $I$. Si $x\in I$, por el teorema del valor medio $|F(x)-s|=|F(x)-F(s)|\le\lambda|x-s|\le\delta$, luego $F(I)\subset I$. Basta aplicar el Teorema [3.14](#teo-banach) con $C=I$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Tomemos $\lambda$ con $|F'(s)|<\lambda<1$. Por continuidad de $F'$, existe $\delta>0$ con $|F'|\le\lambda$ en $I=[s-\delta,s+\delta]$; así $F$ es contractiva en $I$. Si $x\in I$, por el teorema del valor medio $|F(x)-s|=|F(x)-F(s)|\le\lambda|x-s|\le\delta$, luego $F(I)\subset I$. Basta aplicar el Teorema [3.14](#teo-banach) con $C=I$.
+
+</div></details>
 
 En cambio, si $|F'(s)|>1$, los puntos cercanos se alejan de $s$: $e_{n+1}=F'(\xi_n)e_n$ con $|F'(\xi_n)|>1$ cerca de $s$.
 
@@ -462,9 +490,13 @@ con $\xi_n$ entre $x_n$ y $s$. Es decir, la convergencia es de orden $q$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Por Taylor de orden $q-1$ con resto de Lagrange alrededor de $s$,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Por Taylor de orden $q-1$ con resto de Lagrange alrededor de $s$,
 
 $$
 e_{n+1}=F(s+e_n)-F(s)
@@ -474,7 +506,7 @@ $$
 
 porque la suma es nula. Como $x_n\to s$, también $\xi_n\to s$, y por continuidad de $F^{(q)}$ se obtiene el límite.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 

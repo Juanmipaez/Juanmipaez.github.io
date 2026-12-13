@@ -96,9 +96,13 @@ con $L$ triangular inferior y diagonal positiva.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Cada $A_k$ es definida positiva: si $\hat x\in\mathbb{R}^n$ tiene sus primeras $k$ coordenadas iguales a $y\neq0$ y el resto cero, entonces $y^{T}A_ky=\hat x^{T}A\hat x>0$. Luego $A_k$ es no singular y, por el Teorema [4.2](#teo-lu), $A=LU$ con $l_{ii}=1$.
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Cada $A_k$ es definida positiva: si $\hat x\in\mathbb{R}^n$ tiene sus primeras $k$ coordenadas iguales a $y\neq0$ y el resto cero, entonces $y^{T}A_ky=\hat x^{T}A\hat x>0$. Luego $A_k$ es no singular y, por el Teorema [4.2](#teo-lu), $A=LU$ con $l_{ii}=1$.
 
 Como $A=A^{T}$, se tiene $LU=U^{T}L^{T}$, de donde
 
@@ -110,7 +114,7 @@ El lado izquierdo es triangular superior y el derecho triangular inferior; así 
 
 Para ver que $d_{ii}>0$, sea $y\neq0$ con $L^{T}y=e_i$ (existe porque $L^{T}$ es invertible). Entonces $0<y^{T}Ay=e_i^{T}De_i=d_{ii}$. Con $\tilde L=LD^{1/2}$ queda $A=\tilde L\tilde L^{T}$, y $\tilde L$ tiene diagonal $\sqrt{d_{ii}}>0$. La unicidad sale de la unicidad de $A=LU$ con $l_{ii}=1$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -207,9 +211,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $\|x\|_\infty=1$. Entonces
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $\|x\|_\infty=1$. Entonces
 
 $$
 \|Ax\|_\infty=\max_i\Bigl|\sum_j a_{ij}x_j\Bigr|
@@ -226,7 +234,7 @@ $$
     =\sum_j|a_{kj}|=\max_i\sum_j|a_{ij}|.
 $$
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-definicion">
 
@@ -282,13 +290,17 @@ Sea $Ax=b$ con $A$ invertible.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> (a) $\|x-\tilde x\|=\|A^{-1}(b-\tilde b)\|\le\|A^{-1}\|\,\|b-\tilde b\|$, y $\|b\|=\|Ax\|\le\|A\|\,\|x\|$ da $1/\|x\|\le\|A\|/\|b\|$. Multiplicando se obtiene la cota.
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+\(a\) $\|x-\tilde x\|=\|A^{-1}(b-\tilde b)\|\le\|A^{-1}\|\,\|b-\tilde b\|$, y $\|b\|=\|Ax\|\le\|A\|\,\|x\|$ da $1/\|x\|\le\|A\|/\|b\|$. Multiplicando se obtiene la cota.
 
 \(b\) $\|x-Bb\|=\|x-BAx\|=\|(I-BA)x\|\le\|I-BA\|\,\|x\|$.
 
-</div>
+</div></details>
 
 En (a), $\kappa(A)$ es el factor que amplifica el error relativo de los datos en el error relativo del resultado, igual que $\kappa_f(x)$ en el Tema 2.
 
@@ -312,11 +324,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $Ae=Ax-A\tilde x=b-A\tilde x=r$. Por un lado, $\|e\|=\|A^{-1}r\|\le\|A^{-1}\|\,\|r\|$ y $\|b\|\le\|A\|\,\|x\|$; al dividir se obtiene la cota superior. Por otro, $\|r\|=\|Ae\|\le\|A\|\,\|e\|$ y $\|x\|=\|A^{-1}b\|\le\|A^{-1}\|\,\|b\|$; al dividir, $\dfrac{\|e\|}{\|x\|}\ge\dfrac{\|r\|}{\|A\|\,\|A^{-1}\|\,\|b\|}$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+$Ae=Ax-A\tilde x=b-A\tilde x=r$. Por un lado, $\|e\|=\|A^{-1}r\|\le\|A^{-1}\|\,\|r\|$ y $\|b\|\le\|A\|\,\|x\|$; al dividir se obtiene la cota superior. Por otro, $\|r\|=\|Ae\|\le\|A\|\,\|e\|$ y $\|x\|=\|A^{-1}b\|\le\|A^{-1}\|\,\|b\|$; al dividir, $\dfrac{\|e\|}{\|x\|}\ge\dfrac{\|r\|}{\|A\|\,\|A^{-1}\|\,\|b\|}$.
+
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -426,9 +442,13 @@ Si $\|I-Q^{-1}A\|<1$ para alguna norma subordinada, la sucesión $x^{(k)}$ conve
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Restando, $x^{(k)}-x=G\bigl(x^{(k-1)}-x\bigr)$, luego
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Restando, $x^{(k)}-x=G\bigl(x^{(k-1)}-x\bigr)$, luego
 
 $$
 \|x^{(k)}-x\|\le\|G\|\,\|x^{(k-1)}-x\|\le\cdots\le\|G\|^k\|x^{(0)}-x\|
@@ -437,7 +457,7 @@ $$
 
 porque $\|G\|=\|I-Q^{-1}A\|<1$.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-definicion">
 
@@ -470,9 +490,13 @@ Si $A$ es diagonalmente dominante, el método de Jacobi converge para cualquier 
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $Q^{-1}A$ tiene entradas $a_{ij}/a_{ii}$ y unos en la diagonal, así que $I-Q^{-1}A$ tiene ceros en la diagonal y entradas $-a_{ij}/a_{ii}$ fuera de ella. Por el Teorema [4.11](#teo-norma-inf),
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$Q^{-1}A$ tiene entradas $a_{ij}/a_{ii}$ y unos en la diagonal, así que $I-Q^{-1}A$ tiene ceros en la diagonal y entradas $-a_{ij}/a_{ii}$ fuera de ella. Por el Teorema [4.11](#teo-norma-inf),
 
 $$
 \|I-Q^{-1}A\|_\infty=\max_i\sum_{j\neq i}\frac{|a_{ij}|}{|a_{ii}|}<1,
@@ -480,7 +504,7 @@ $$
 
 y se aplica el Teorema [4.21](#teo-iterativo-suf).
 
-</div>
+</div></details>
 
 Si $A$ es diagonalmente dominante, Gauss–Seidel también converge para cualquier $x^{(0)}$. En las diapositivas el enunciado de este teorema dice “Jacobi” por error.
 
@@ -516,13 +540,17 @@ La iteración $x^{(k)}=Gx^{(k-1)}+c$ converge a $(I-G)^{-1}c$ para todo $x^{(0)}
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> ($\Leftarrow$) Si $\rho(G)<1$, entonces $1$ no es valor propio de $G$, así que $I-G$ es invertible y $x=(I-G)^{-1}c$ cumple $x=Gx+c$. Tomando $\varepsilon=\frac12(1-\rho(G))$ en el Teorema [4.25](#teo-rho-inf), hay una norma subordinada con $\|G\|<1$. Como en el Teorema [4.21](#teo-iterativo-suf), $\|x^{(k)}-x\|\le\|G\|^k\|x^{(0)}-x\|\to0$.
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+($\Leftarrow$) Si $\rho(G)<1$, entonces $1$ no es valor propio de $G$, así que $I-G$ es invertible y $x=(I-G)^{-1}c$ cumple $x=Gx+c$. Tomando $\varepsilon=\frac12(1-\rho(G))$ en el Teorema [4.25](#teo-rho-inf), hay una norma subordinada con $\|G\|<1$. Como en el Teorema [4.21](#teo-iterativo-suf), $\|x^{(k)}-x\|\le\|G\|^k\|x^{(0)}-x\|\to0$.
 
 ($\Rightarrow$) Sea $x=(I-G)^{-1}c$. Para cualquier $v\in\mathbb{R}^n$, la iteración que arranca en $x^{(0)}=x+v$ cumple $x^{(k)}-x=G^kv$, y por hipótesis $G^kv\to0$. Como esto vale para todo $v$ real, también vale para vectores complejos (por partes real e imaginaria). Si $Gu=\lambda u$ con $u\neq0$, entonces $G^ku=\lambda^ku\to0$, lo que obliga a $|\lambda|<1$. Luego $\rho(G)<1$.
 
-</div>
+</div></details>
 
 Para $Qx^{(k)}=(Q-A)x^{(k-1)}+b$, esto dice que el método converge para todo $x^{(0)}$ si y solo si $\rho(I-Q^{-1}A)<1$.
 
@@ -550,9 +578,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $x$ la solución de $Ax=b$ y $E(y)=\langle x-y,A(x-y)\rangle$. Usando $A=A^{T}$ y $Ax=b$,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $x$ la solución de $Ax=b$ y $E(y)=\langle x-y,A(x-y)\rangle$. Usando $A=A^{T}$ y $Ax=b$,
 
 $$
 E(y)=\langle x,Ax\rangle-2\langle y,Ax\rangle+\langle y,Ay\rangle
@@ -561,7 +593,7 @@ $$
 
 Así $E$ y $q$ tienen el mismo minimizador. Como $A$ es definida positiva, $E(y)\ge0$ con igualdad solo si $y=x$; el mínimo de $q$ está en $y=x$.
 
-</div>
+</div></details>
 
 **Minimizar a lo largo de una dirección.** Desde $x$, en la dirección $v\neq0$,
 
@@ -626,9 +658,13 @@ entonces $Ax^{(n)}=b$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $t_i=\langle b-Ax^{(i-1)},u^{(i)}\rangle$. Inductivamente, $Ax^{(i)}=Ax^{(0)}+\sum_{j\le i}t_jAu^{(j)}$. Por $A$-ortonormalidad,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $t_i=\langle b-Ax^{(i-1)},u^{(i)}\rangle$. Inductivamente, $Ax^{(i)}=Ax^{(0)}+\sum_{j\le i}t_jAu^{(j)}$. Por $A$-ortonormalidad,
 
 $$
 \langle Ax^{(n)}-b,u^{(i)}\rangle
@@ -645,7 +681,7 @@ $$
 
 Sumando, $\langle Ax^{(n)}-b,u^{(i)}\rangle=0$ para todo $i$. Los $u^{(i)}$ son linealmente independientes (si $\sum c_ju^{(j)}=0$, al hacer el producto con $Au^{(i)}$ queda $c_i=0$), así que son una base de $\mathbb{R}^n$ y $Ax^{(n)}-b=0$.
 
-</div>
+</div></details>
 
 Con direcciones $v^{(i)}$ solo $A$-ortogonales (sin normalizar), el paso es
 
@@ -745,9 +781,13 @@ Bajo (1) y (2), si $x^{(0)}$ tiene componente no nula en la dirección de $u^{(1
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Absorbiendo los coeficientes en los vectores propios, $x^{(0)}=\sum_j
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Absorbiendo los coeficientes en los vectores propios, $x^{(0)}=\sum_j
   u^{(j)}$ con $u^{(1)}\neq0$. Entonces
 
 $$
@@ -765,7 +805,7 @@ r_k=\frac{\lambda_1^{k+1}\bigl[\varphi(u^{(1)})+\varphi(\varepsilon^{(k+1)})\big
     \xrightarrow[k\to\infty]{}\lambda_1.
 $$
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 
@@ -826,11 +866,15 @@ Si $A=A^{*}$ (en el caso real, simétrica), $A$ es unitariamente semejante a una
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Con $T=UAU^{*}$ triangular superior, $T^{*}=UA^{*}U^{*}=UAU^{*}=T$, así que $T$ también es triangular inferior; luego es diagonal y su diagonal es real.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Con $T=UAU^{*}$ triangular superior, $T^{*}=UA^{*}U^{*}=UAU^{*}=T$, así que $T$ también es triangular inferior; luego es diagonal y su diagonal es real.
+
+</div></details>
 
 <div class="nb nb-formal nb-teorema" id="teo-gershgorin">
 
@@ -851,11 +895,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $Ax=\lambda x$ con $\|x\|_\infty=1$ y sea $i$ con $|x_i|=1$. De la fila $i$, $(\lambda-a_{ii})x_i=\sum_{j\neq i}a_{ij}x_j$. Tomando valor absoluto y usando $|x_j|\le1$, $|\lambda-a_{ii}|\le\sum_{j\neq i}|a_{ij}|$, es decir, $\lambda\in D_i$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Sea $Ax=\lambda x$ con $\|x\|_\infty=1$ y sea $i$ con $|x_i|=1$. De la fila $i$, $(\lambda-a_{ii})x_i=\sum_{j\neq i}a_{ij}x_j$. Tomando valor absoluto y usando $|x_j|\le1$, $|\lambda-a_{ii}|\le\sum_{j\neq i}|a_{ij}|$, es decir, $\lambda\in D_i$.
+
+</div></details>
 
 <div class="nb nb-plain nb-observacion">
 

@@ -24,6 +24,7 @@
   --fontMono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --containerMax: 1040px;
+  --containerWide: 1240px; /* note pages only: contents + body + margin */
   --radius: 8px;
   --themeTransition: background-color .28s ease, color .28s ease, border-color .28s ease;
   color-scheme: light;

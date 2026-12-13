@@ -68,9 +68,13 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Caso de redondeo, con $x>0$. Sea $x=q\beta^m$ con $1\le q<\beta$. Los números de máquina en $[\beta^m,\beta^{m+1}]$ tienen $n$ dígitos de mantisa, así que están separados por $\beta^{m+1-n}$. Entonces $x$ queda entre dos consecutivos $x_-\le x\le x_+$ con $x_+-x_-=\beta^{m+1-n}$, y el más cercano cumple
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Caso de redondeo, con $x>0$. Sea $x=q\beta^m$ con $1\le q<\beta$. Los números de máquina en $[\beta^m,\beta^{m+1}]$ tienen $n$ dígitos de mantisa, así que están separados por $\beta^{m+1-n}$. Entonces $x$ queda entre dos consecutivos $x_-\le x\le x_+$ con $x_+-x_-=\beta^{m+1-n}$, y el más cercano cumple
 
 $$
 |\mathrm{fl}(x)-x|\le\tfrac12\,\beta^{m+1-n}.
@@ -78,7 +82,7 @@ $$
 
 Como $x\ge\beta^m$, se tiene $\frac{|\mathrm{fl}(x)-x|}{x}\le\tfrac12\beta^{1-n}=\varepsilon$. Basta tomar $\delta=(\mathrm{fl}(x)-x)/x$. Con truncamiento, $\mathrm{fl}(x)=x_-$ y la cota es $\beta^{m+1-n}$, lo que da $\beta^{1-n}$.
 
-</div>
+</div></details>
 
 <div class="nb nb-formal nb-definicion">
 
@@ -230,12 +234,16 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $|I(f_1)-I(f_2)|=\left|\int_a^b(f_1-f_2)\right|
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$|I(f_1)-I(f_2)|=\left|\int_a^b(f_1-f_2)\right|
   \le\int_a^b|f_1-f_2|\le\int_a^b\|f_1-f_2\|_\infty=(b-a)\|f_1-f_2\|_\infty$.
 
-</div>
+</div></details>
 
 <div class="nb nb-plain nb-ejemplo">
 

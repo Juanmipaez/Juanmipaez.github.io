@@ -55,6 +55,8 @@ const lang = cfg.language ?? 'es';
 //   name: index of the argument shown as "(…)"; title: index of an argument that replaces the label
 //   src: index of an argument that holds a book reference ("Teo. 1.1.2, p. 6"); it is not shown,
 //        only collected into the note's `references` (book = the first entry of cfg.cite)
+//   fold: folded box, closed by default: <details class="nb …"><summary>label</summary><div class="nb-body">…
+//         (no JS; the title, or the label, becomes the <summary>)
 const defaultBoxes = {
   definicion: { kind: 'formal', label: 'Definición', numbered: true, args: 'oo', name: 0, src: 1 },
   teorema: { kind: 'formal', label: 'Teorema', numbered: true, args: 'oo', name: 0, src: 1 },
@@ -64,7 +66,7 @@ const defaultBoxes = {
   ejemplo: { kind: 'plain', label: 'Ejemplo', numbered: true, runIn: true, args: 'o', name: 0 },
   observacion: { kind: 'plain', label: 'Observación', numbered: true, runIn: true, args: 'o', name: 0 },
   idea: { kind: 'intuition', label: 'Idea', runIn: true, args: '' },
-  proof: { kind: 'proof', label: 'Prueba', runIn: true, args: 'o', title: 0 },
+  proof: { kind: 'proof', label: 'Prueba', runIn: true, args: 'o', title: 0, fold: true },
 };
 const boxes = { ...defaultBoxes, ...(cfg.boxes ?? {}) };
 for (const k of cfg.dropBoxes ?? []) delete boxes[k];
@@ -509,8 +511,7 @@ for (const f of files) {
     const b = boxes[env];
     out += s.slice(last, m.index);
     if (which === 'end') {
-      boxStack.pop();
-      out += block('</div>');
+      out += block(boxes[boxStack.pop()]?.fold ? '</div></details>' : '</div>');
       last = m.index + tok.length;
       continue;
     }
@@ -529,6 +530,19 @@ for (const f of files) {
     const classes = [...new Set(['nb', `nb-${b.kind}`, `nb-${env.replace('*', '')}`])].join(' ');
     const idAttr = lab ? ` id="${anchorId(lab[1])}"` : '';
     boxStack.push(env);
+    if (b.fold) {
+      // a plain title goes straight into <summary>; one with math or a \ref needs pandoc, so it gets
+      // its own paragraph inside <summary> (markdown is only parsed between blank lines)
+      const title = (b.title !== undefined && values[b.title]) || b.label;
+      const plainTitle = !/[\\$~{}]/.test(title);
+      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      out += block(`<details class="${classes}"${idAttr}>`);
+      out += plainTitle ? block(`<summary>${esc(title)}</summary>`) : block('<summary>') + `\n\n${title}\n\n` + block('</summary>');
+      out += block('<div class="nb-body">');
+      if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
+      last = rest;
+      continue;
+    }
     out += block(`<div class="${classes}"${idAttr}>`);
     // the title opens the first paragraph: NBTITLE…NBNAMEEND wraps a "(name)" that pandoc converts
     const dot = b.runIn ? '.' : '';

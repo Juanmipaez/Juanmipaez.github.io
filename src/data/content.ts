@@ -104,3 +104,41 @@ export function bookText(book: CollectionEntry<'subjects'>['data']['references']
 export function topicNumber(note: CollectionEntry<'notes'>) {
   return String(note.data.order).padStart(2, '0');
 }
+
+// ---------- library: numbers computed from the notes themselves ----------
+
+/** Reading speed used for "N min read". A plain assumption, not a measurement. */
+const WORDS_PER_MINUTE = 200;
+
+/**
+ * What a topic contains, counted from its generated Markdown at build time:
+ * theorem boxes (`nb-teorema`), example boxes (`nb-ejemplo`) and reading minutes.
+ * Words are counted in the text only: math, HTML tags and link targets are left out.
+ */
+export function noteStats(note: CollectionEntry<'notes'>) {
+  const body = note.body ?? '';
+  const count = (cls: string) => (body.match(new RegExp(`class="[^"]*\\b${cls}\\b`, 'g')) ?? []).length;
+  const text = body
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/\$[^$\n]+\$/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']');
+  const words = (text.match(/\p{L}[\p{L}\p{N}'’-]*/gu) ?? []).length;
+  return {
+    theorems: count('nb-teorema'),
+    examples: count('nb-ejemplo'),
+    words,
+    minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+  };
+}
+
+/** "3.2" for the second h2 of topic 3: the same number the subsection has in the notebook. */
+export function sectionNumber(note: CollectionEntry<'notes'>, index: number) {
+  return `${note.data.order}.${index + 1}`;
+}
+
+/** Puts "§3.2" in front of every h2 of a rendered topic (in order, like LaTeX's \subsection). */
+export function numberHeadings(html: string, note: CollectionEntry<'notes'>) {
+  let i = 0;
+  return html.replace(/<h2([^>]*)>/g, (_, attrs) => `<h2${attrs}><span class="h-num">§${sectionNumber(note, i++)}</span> `);
+}

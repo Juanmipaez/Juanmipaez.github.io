@@ -227,9 +227,13 @@ Si $e_0=0$, $|e_n|\le C\tau(h)=O(h)$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $e_{j+1}=e_j+h[f(x_j,y(x_j))-f(x_j,y_j)]+h\tau(x_j,h)$, y por Lipschitz $|e_{j+1}|\le(1+hL)|e_j|+h\tau(h)$. Iterando,
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$e_{j+1}=e_j+h[f(x_j,y(x_j))-f(x_j,y_j)]+h\tau(x_j,h)$, y por Lipschitz $|e_{j+1}|\le(1+hL)|e_j|+h\tau(h)$. Iterando,
 
 $$
 |e_n|\le(1+hL)^n|e_0|+\bigl[(1+hL)^{n-1}+\dots+1\bigr]h\tau(h)
@@ -238,7 +242,7 @@ $$
 
 y $(1+hL)^n\le e^{nhL}\le e^{(b-x_0)L}$.
 
-</div>
+</div></details>
 
 **Mensaje:** el error global es del orden de $\tau$. Como $h\tau$ es lo que se pierde en cada paso y hay $\sim1/h$ pasos, “local $O(h^{p+1})$ $\Rightarrow$ global $O(h^p)$”.
 
@@ -284,11 +288,15 @@ Si además es consistente y $e_0\to0$, entonces $e_n\to0$: el método converge, 
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Idéntica a la del Teorema [7.11](#teo-global-orden), cambiando $f$ por $\phi$ y $L$ por $M$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Idéntica a la del Teorema [7.11](#teo-global-orden), cambiando $f$ por $\phi$ y $L$ por $M$.
+
+</div></details>
 
 <div class="nb nb-note nb-tips">
 
@@ -352,11 +360,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> La fórmula es $y+(w_1+w_2)hf+w_2\alpha h^2f_x+w_2\beta h^2f_yf+O(h^3)$. Igualar coeficientes.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+La fórmula es $y+(w_1+w_2)hf+w_2\alpha h^2f_x+w_2\beta h^2f_yf+O(h^3)$. Igualar coeficientes.
+
+</div></details>
 
 Son 3 ecuaciones con 4 incógnitas: hay una *familia* de RK2 (un parámetro libre). Con $k_1=hf(x_n,y_n)$:
 

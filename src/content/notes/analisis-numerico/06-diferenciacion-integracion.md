@@ -60,11 +60,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
- <span class="nb-title">Prueba (central).</span> Restando, $f(x+h)-f(x-h)=2hf'(x)+\frac{h^3}{6}[f'''(\xi_+)+f'''(\xi_-)]$, y el promedio de los dos $f'''$ es un $f'''(\xi)$ por el valor intermedio.
+<summary>Prueba (central)</summary>
 
-</div>
+<div class="nb-body">
+
+Restando, $f(x+h)-f(x-h)=2hf'(x)+\frac{h^3}{6}[f'''(\xi_+)+f'''(\xi_-)]$, y el promedio de los dos $f'''$ es un $f'''(\xi)$ por el valor intermedio.
+
+</div></details>
 
 **Por qué la central es mejor.** La progresiva usa un solo lado y “ve” la curvatura $f''$; la central es simétrica y la curvatura se cancela. Con el mismo número de evaluaciones gana un orden. Es la que se usa en problemas de frontera (§[7.8](/library/analisis-numerico/07-ecuaciones-diferenciales#subsec-pvf)) y en elementos finitos.
 
@@ -193,11 +197,15 @@ Con nodos fijos distintos, la fórmula es exacta en $\Pi_n$ $\iff$ es interpolat
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> ($\Leftarrow$) Si $f\in\Pi_n$, $p_n=f$. ($\Rightarrow$) Aplicarla a $\ell_j\in\Pi_n$: $\int\ell_jw=\sum_iA_i\ell_j(x_i)=A_j$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+($\Leftarrow$) Si $f\in\Pi_n$, $p_n=f$. ($\Rightarrow$) Aplicarla a $\ell_j\in\Pi_n$: $\int\ell_jw=\sum_iA_i\ell_j(x_i)=A_j$.
+
+</div></details>
 
 **En la práctica** no se integran los $\ell_i$: se exige exactitud en $1,x,\dots,x^n$ y se resuelve el sistema *lineal* en los $A_i$. Por ejemplo, en $[0,1]$ con nodos $0,\frac12,1$:
 
@@ -223,12 +231,16 @@ Si $f\in C^2[a,b]$, $\displaystyle\int_a^bf=\frac{b-a}{2}\bigl[f(a)+f(b)\bigr]
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $f-p_1=\frac12f''(\xi_x)(x-a)(x-b)$, luego $\int_a^b(f-p_1)=\frac{f''(\xi)}{2}\int_a^b(x-a)(x-b)\,dx
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$f-p_1=\frac12f''(\xi_x)(x-a)(x-b)$, luego $\int_a^b(f-p_1)=\frac{f''(\xi)}{2}\int_a^b(x-a)(x-b)\,dx
   =-\frac{(b-a)^3}{12}f''(\xi)$.
 
-</div>
+</div></details>
 
 El signo dice algo: si $f''>0$ (convexa), la recta queda por encima y el trapecio *sobreestima*.
 
@@ -251,9 +263,13 @@ Grado de precisión $3$, no solo $2$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Sea $p\in\Pi_3$ con $p=f$ en $a,m,b$ y $p'(m)=f'(m)$. Por el error de Hermite (§[5.3](/library/analisis-numerico/05-aproximacion-funciones#subsec-hermite)), $f-p=\frac{f^{(4)}(\xi_x)}{24}(x-a)(x-m)^2(x-b)$. La regla integra $p$ exacto y $p=f$ en los nodos, así que
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+Sea $p\in\Pi_3$ con $p=f$ en $a,m,b$ y $p'(m)=f'(m)$. Por el error de Hermite (§[5.3](/library/analisis-numerico/05-aproximacion-funciones#subsec-hermite)), $f-p=\frac{f^{(4)}(\xi_x)}{24}(x-a)(x-m)^2(x-b)$. La regla integra $p$ exacto y $p=f$ en los nodos, así que
 
 $$
 \int_a^bf-S(f)=\int_a^b(f-p)
@@ -261,7 +277,7 @@ $$
     =-\frac{h^5}{90}f^{(4)}(\xi).
 $$
 
-</div>
+</div></details>
 
 Con 4 nodos sale Simpson $\frac38$, $\frac{3h}{8}[f_0+3f_1+3f_2+f_3]$, y con 5 la regla de Boole; casi no se usan: es mejor partir el intervalo.
 
@@ -281,11 +297,15 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Trapecio: $n$ errores $-\frac{h^3}{12}f''(\xi_i)$ suman $-\frac{nh^3}{12}f''(\xi)=-\frac{(b-a)h^2}{12}f''(\xi)$. Simpson: $\frac n2$ pares de subintervalos, cada uno con error $-\frac{h^5}{90}f^{(4)}(\xi_i)$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Trapecio: $n$ errores $-\frac{h^3}{12}f''(\xi_i)$ suman $-\frac{nh^3}{12}f''(\xi)=-\frac{(b-a)h^2}{12}f''(\xi)$. Simpson: $\frac n2$ pares de subintervalos, cada uno con error $-\frac{h^5}{90}f^{(4)}(\xi_i)$.
+
+</div></details>
 
 Fíjese que la compuesta pierde un orden respecto a la simple ($h^3\to h^2$, $h^5\to h^4$): se suman $\sim1/h$ errores locales.
 
@@ -366,16 +386,20 @@ $$
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> $f=qp+r$ con $p,r\in\Pi_n$, y $f(x_i)=r(x_i)$. Por la Proposición [6.9](#prop-coef-indet),
+<summary>Prueba</summary>
+
+<div class="nb-body">
+
+$f=qp+r$ con $p,r\in\Pi_n$, y $f(x_i)=r(x_i)$. Por la Proposición [6.9](#prop-coef-indet),
 
 $$
 \int_a^bfw=\underbrace{\int_a^bqpw}_{0}+\int_a^brw
     =\sum_iA_ir(x_i)=\sum_iA_if(x_i).
 $$
 
-</div>
+</div></details>
 
 **$2n+1$ es lo máximo.** El polinomio $f=\prod(x-x_i)^2\in\Pi_{2n+2}$ es $\ge0$ y no nulo, así que $\int fw>0$, pero la fórmula da $\sum A_if(x_i)=0$. Ninguna fórmula con $n+1$ nodos es exacta en $\Pi_{2n+2}$.
 
@@ -433,11 +457,15 @@ $A_i>0$ y $\sum_iA_i=\int_a^bw$.
 
 </div>
 
-<div class="nb nb-proof">
+<details class="nb nb-proof">
 
-<span class="nb-title">Prueba.</span> Con $p=q/(x-x_j)\in\Pi_n$, $p^2\in\Pi_{2n}$ se integra exacto: $0<\int p^2w=\sum_iA_ip(x_i)^2=A_jp(x_j)^2$. La suma: aplicar a $f=1$.
+<summary>Prueba</summary>
 
-</div>
+<div class="nb-body">
+
+Con $p=q/(x-x_j)\in\Pi_n$, $p^2\in\Pi_{2n}$ se integra exacto: $0<\int p^2w=\sum_iA_ip(x_i)^2=A_jp(x_j)^2$. La suma: aplicar a $f=1$.
+
+</div></details>
 
 La suma de los pesos es una *verificación rápida* de cualquier cuenta: siempre deben sumar $\mu_0=\int_a^bw$.
 
