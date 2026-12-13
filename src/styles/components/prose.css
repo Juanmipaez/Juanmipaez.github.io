@@ -10,3 +10,5 @@
 .prose pre code { background: none; border: none; padding: 0; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+/* per-row \tag (align): the tag sits at right: 0, so KaTeX's -2px margin on its stacked rows pushes them past the edge (scrollbar) */
+.prose .katex-display > .katex > .katex-html > .katex-tag > .vlist-t2 { margin-right: 0; }

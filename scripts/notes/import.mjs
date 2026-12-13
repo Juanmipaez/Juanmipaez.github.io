@@ -114,6 +114,25 @@ function groupEnd(s, i, open, close) {
   throw new Error(`unbalanced ${open}${close} near: ${s.slice(i, i + 60)}`);
 }
 
+/** Splits an align/gather body into rows at the `\\` that are not inside braces or a nested environment. */
+function splitRows(body) {
+  const rows = [];
+  let depth = 0, start = 0;
+  for (let j = 0; j < body.length; j++) {
+    const c = body[j];
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    else if (c === '\\') {
+      if (body.startsWith('\\begin{', j)) depth++;
+      else if (body.startsWith('\\end{', j)) depth--;
+      else if (body[j + 1] === '\\' && depth === 0) { rows.push(body.slice(start, j)); start = j + 2; }
+      j++;
+    }
+  }
+  rows.push(body.slice(start));
+  return rows.filter((r) => r.trim());
+}
+
 const roman = (n) => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((acc, [v, r]) => { while (n >= v) { acc += r; n -= v; } return acc; }, '');
 const counterFormats = {
   arabic: (n) => String(n), roman, Roman: (n) => roman(n).toUpperCase(),
@@ -203,10 +222,22 @@ function mathRanges(s) {
 }
 const inRanges = (ranges, i) => ranges.some(([a, b]) => i >= a && i < b);
 
-/** LaTeX title → plain text for frontmatter (keeps $math$). */
+const greek = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', theta: 'θ', kappa: 'κ',
+  lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ',
+  chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Lambda: 'Λ', Sigma: 'Σ', Phi: 'Φ', Omega: 'Ω',
+  ell: 'ℓ', infty: '∞', nabla: '∇',
+};
+const subDigits = '₀₁₂₃₄₅₆₇₈₉';
+
+/** LaTeX title → plain text for frontmatter (topics are shown as text: simple $math$ becomes Unicode). */
 function plain(t) {
   // \texorpdfstring{TeX}{text}: keep the text version
   let s = t.replace(/\\texorpdfstring\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$2');
+  s = s.replace(/\$([^$]*)\$/g, (_, m) => m
+    .replace(/\\([A-Za-z]+)(?![A-Za-z])/g, (c, name) => greek[name] ?? c)
+    .replace(/_\{?(\d)\}?/g, (_, d) => subDigits[d])
+    .replace(/\^\{?\*\}?/g, '*'));
   for (let k = 0; k < 4; k++) s = s.replace(/\\(?:texttt|emph|textbf|textit|textsc|textsf|mathrm|text|en)\{([^{}]*)\}/g, '$1');
   return s
     .replace(/\\#/g, '#').replace(/\\&/g, '&').replace(/\\_/g, '_').replace(/\\%/g, '%')
@@ -542,6 +573,18 @@ for (const f of files) {
   s = s.replace(/\\begin\{subequations\}|\\end\{subequations\}/g, '');
   s = s.replace(/\\begin\{(equation|align|gather|multline|flalign)(\*?)\}([\s\S]*?)\\end\{\1\2\}/g, (_, env, star, body) => {
     const ls = [...body.matchAll(/\\label\{([^}]+)\}/g)].map((m) => m[1]);
+    const anchors = ls.map((l) => block(`<div class="eq-anchor" id="${anchorId(l)}"></div>`)).join('');
+    // several labels in an align/gather: KaTeX numbers each row itself, so keep the environment
+    // and give every row its own \tag (rows without a label get \notag, like LaTeX's \nonumber)
+    if (!star && ls.length > 1 && ['align', 'gather', 'flalign'].includes(env)) {
+      const rows = splitRows(body).map((row) => {
+        const l = row.match(/\\label\{([^}]+)\}/);
+        row = row.replace(/\\label\{[^}]+\}/g, '').replace(/\\(nonumber|notag)\b/g, '').trim();
+        return `${row} ${l ? `\\tag{${labels.get(l[1]) ?? '?'}}` : '\\notag'}`;
+      });
+      const e = env === 'flalign' ? 'align' : env;
+      return `${anchors}\\[\\begin{${e}}${rows.join(' \\\\\n')}\\end{${e}}\\]`;
+    }
     body = body.replace(/\\label\{[^}]+\}/g, '').replace(/\\(nonumber|notag)\b/g, '').trim();
     if (env === 'align' || env === 'flalign') body = `\\begin{aligned}${body}\\end{aligned}`;
     if (env === 'gather') body = `\\begin{gathered}${body}\\end{gathered}`;
@@ -549,7 +592,6 @@ for (const f of files) {
     const tags = ls.map((l) => labels.get(l) ?? '?');
     if (ls.length > 1) report.warnings.push(`${f.name}: one equation block has ${ls.length} labels (${ls.join(', ')}); shown as one tag`);
     const tag = !star && ls.length ? `\\tag{${tags.join(', ')}}` : '';
-    const anchors = ls.map((l) => block(`<div class="eq-anchor" id="${anchorId(l)}"></div>`)).join('');
     return `${anchors}\\[${body}${tag}\\]`;
   });
 

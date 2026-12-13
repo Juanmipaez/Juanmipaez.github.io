@@ -34,7 +34,11 @@ const { title, topics, part } = noteText(note, lang);
 const subjectTitle = subjectText(subject, lang).title;
 const { headings } = await render(note);
 const html = numberHeadings(localizeHtml(note.rendered?.html ?? '', lang), note);
-const toc = headings.filter((h) => h.depth === 2).map((h, i) => ({ ...h, num: sectionNumber(note, i) }));
+// h2 text from KaTeX headings repeats the formula (rendered + MathML + TeX source); when the h2s
+// are the note's topics (generated notes), use the topic's plain text instead
+const h2s = headings.filter((h) => h.depth === 2);
+const plainTopics = h2s.length === note.data.topics.length ? note.data.topics : undefined;
+const toc = h2s.map((h, i) => ({ ...h, text: plainTopics?.[i] ?? h.text, num: sectionNumber(note, i) }));
 // reading levels: the selector sets a class on the <article> (scripts/note-page.ts, styles in notes.css)
 const levels = [
   { id: 'summary', label: t('library.levelSummary'), hint: t('library.levelSummaryHint') },
