@@ -8,6 +8,7 @@ topics: ["Método de bisección","Método de Newton","Punto fijo e iteración fu
 language: es
 semester: "2026-II"
 updated: 2026-10-02
+references: ["KC §3.1–3.5"]
 titleEn: "Nonlinear equations"
 topicsEn: ["Bisection method", "Newton's method", "Fixed points and functional iteration"]
 draft: false
@@ -18,7 +19,7 @@ Problema: dada $f:\mathbb{R}\to\mathbb{R}$, hallar $r$ con $f(r)=0$. Los tres m�
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 3.1</span> <span class="nb-name">(método de bisección)</span> <span class="nb-src">\[KC, §3.1, pp. 74–75\]</span>
+<span class="nb-title">Definición 3.1</span> <span class="nb-name">(método de bisección)</span>
 
 Sea $f$ continua en $[a_0,b_0]$ con $f(a_0)f(b_0)<0$; por el teorema del valor intermedio, $f$ tiene un cero en $(a_0,b_0)$. Para $n\ge0$ se toma el punto medio $c_n=\frac12(a_n+b_n)$ y
 
@@ -30,11 +31,11 @@ Sea $f$ continua en $[a_0,b_0]$ con $f(a_0)f(b_0)<0$; por el teorema del valor i
 
 </div>
 
-En la práctica se calcula $c=a+\frac{b-a}{2}$ (menos sensible al redondeo) y se para cuando se alcanza un número máximo de pasos, cuando $|b-a|<\delta$ o cuando $|f(c)|<\varepsilon$; ninguno de los dos últimos criterios implica el otro \[KC, §3.1, pp. 76–77\].
+En la práctica se calcula $c=a+\frac{b-a}{2}$ (menos sensible al redondeo) y se para cuando se alcanza un número máximo de pasos, cuando $|b-a|<\delta$ o cuando $|f(c)|<\varepsilon$; ninguno de los dos últimos criterios implica el otro.
 
 <div class="nb nb-formal nb-teorema" id="teo-biseccion">
 
-<span class="nb-title">Teorema 3.2</span> <span class="nb-name">(bisección)</span> <span class="nb-src">\[KC, Teo. 3.1.1, p. 79\]</span>
+<span class="nb-title">Teorema 3.2</span> <span class="nb-name">(bisección)</span>
 
 Si $[a_0,b_0],[a_1,b_1],\dots$ son los intervalos del método de bisección, entonces $\lim a_n$ y $\lim b_n$ existen, son iguales y son un cero $r$ de $f$. Además, $c_n\to r$ y
 
@@ -80,7 +81,7 @@ lo que además da $c_n\to r$.
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 3.3</span> <span class="nb-name">(cuántos pasos dar; \[KC, §3.1, p. 79\]).</span> Con $[a_0,b_0]=[50,63]$, ¿cuántos pasos garantizan error relativo $|r-c_n|/|r|\le10^{-12}$? Como $r\ge50$, basta $|r-c_n|/50\le10^{-12}$, y por el Teorema [3.2](#teo-biseccion) basta
+<span class="nb-title">Ejemplo 3.3</span> <span class="nb-name">(cuántos pasos dar).</span> Con $[a_0,b_0]=[50,63]$, ¿cuántos pasos garantizan error relativo $|r-c_n|/|r|\le10^{-12}$? Como $r\ge50$, basta $|r-c_n|/50\le10^{-12}$, y por el Teorema [3.2](#teo-biseccion) basta
 
 $$
 2^{-(n+1)}\cdot\tfrac{13}{50}\le10^{-12},
@@ -126,7 +127,7 @@ Despreciando $O(h^2)$, $h\approx-f(x)/f'(x)$, es decir, $r\approx x-f(x)/f'(x)$.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 3.5</span> <span class="nb-name">(método de Newton)</span> <span class="nb-src">\[KC, §3.2, p. 81\]</span>
+<span class="nb-title">Definición 3.5</span> <span class="nb-name">(método de Newton)</span>
 
 Dado $x_0$, el *método de Newton* (o de Newton–Raphson) es
 
@@ -148,7 +149,7 @@ $r$ es un cero de $f$ de *multiplicidad* $m$ si $f(x)=(x-r)^m g(x)$ con $g$ cont
 
 <div class="nb nb-formal nb-lema" id="lema-error-newton">
 
-<span class="nb-title">Lema 3.7</span> <span class="nb-name">(ecuación del error de Newton)</span> <span class="nb-src">\[KC, §3.2, p. 84\]</span>
+<span class="nb-title">Lema 3.7</span> <span class="nb-name">(ecuación del error de Newton)</span>
 
 Sea $f\in C^2$ en un intervalo que contiene a $x_n$ y a $r$, con $f(r)=0$ y $f'(x_n)\neq0$. Entonces
 
@@ -187,7 +188,7 @@ Si $x_n\to r$ y $r$ es simple, entonces $e_{n+1}\approx\frac{f''(r)}{2f'(r)}\,e_
 
 <div class="nb nb-formal nb-teorema" id="teo-newton">
 
-<span class="nb-title">Teorema 3.8</span> <span class="nb-name">(convergencia local de Newton)</span> <span class="nb-src">\[KC, Teo. 3.2.1, p. 85\]</span>
+<span class="nb-title">Teorema 3.8</span> <span class="nb-name">(convergencia local de Newton)</span>
 
 Sea $f\in C^2[a,b]$ y sea $r\in(a,b)$ un cero simple de $f$. Existen una vecindad de $r$ y una constante $C$ tales que, si $x_0$ está en esa vecindad, la sucesión de Newton converge a $r$ y
 
@@ -231,7 +232,7 @@ Como $M|e_0|<1$, el lado derecho tiende a $0$, luego $x_n\to r$.
 
 <div class="nb nb-formal nb-teorema" id="teo-newton-convexa">
 
-<span class="nb-title">Teorema 3.9</span> <span class="nb-name">(Newton para funciones convexas)</span> <span class="nb-src">\[KC, Teo. 3.2.2, p. 86\]</span>
+<span class="nb-title">Teorema 3.9</span> <span class="nb-name">(Newton para funciones convexas)</span>
 
 Si $f\in C^2(\mathbb{R})$, $f'>0$, $f''>0$ y $f$ tiene un cero $r$, entonces el cero es único y el método de Newton converge a $r$ desde cualquier $x_0\in\mathbb{R}$.
 
@@ -257,7 +258,7 @@ La sucesión $(x_n)_{n\ge1}$ es decreciente y acotada inferiormente por $r$, as�
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 3.10</span> <span class="nb-name">(raíz cuadrada; \[KC, §3.2, p. 86\]).</span> Para calcular $\sqrt R$ ($R>0$) usamos $f(x)=x^2-R$. Newton da
+<span class="nb-title">Ejemplo 3.10</span> <span class="nb-name">(raíz cuadrada).</span> Para calcular $\sqrt R$ ($R>0$) usamos $f(x)=x^2-R$. Newton da
 
 $$
 x_{n+1}=x_n-\frac{x_n^2-R}{2x_n}=\frac12\Big(x_n+\frac{R}{x_n}\Big),
@@ -275,7 +276,7 @@ que con $R=2$ es la sucesión del ejemplo de §[1.2](/library/analisis-numerico/
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 3.12</span> <span class="nb-name">(Newton para sistemas)</span> <span class="nb-src">\[KC, §3.2, pp. 88–89\]</span>
+<span class="nb-title">Definición 3.12</span> <span class="nb-name">(Newton para sistemas)</span>
 
 Para $F=(f_1,\dots,f_n)^T:\mathbb{R}^n\to\mathbb{R}^n$, Taylor en varias variables da $0=F(X+H)\approx F(X)+J(X)H$, donde $J(X)=\big(\partial f_i/\partial x_j\big)$ es la matriz jacobiana. El método de Newton es
 
@@ -325,7 +326,7 @@ F(x)=x$ para $F(x)=x-f(x)$, $F(x)=x+\lambda f(x)$, $F(x)=x-f(x)/f'(x)$, etc.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 3.13</span> <span class="nb-name">(aplicación contractiva)</span> <span class="nb-src">\[KC, §3.4, p. 101\]</span>
+<span class="nb-title">Definición 3.13</span> <span class="nb-name">(aplicación contractiva)</span>
 
 $F$ es *contractiva* si existe $\lambda<1$ tal que
 
@@ -341,7 +342,7 @@ Por el teorema del valor medio, si $F$ es derivable en un intervalo y $|F'(x)|\l
 
 <div class="nb nb-formal nb-teorema" id="teo-banach">
 
-<span class="nb-title">Teorema 3.14</span> <span class="nb-name">(punto fijo de Banach)</span> <span class="nb-src">\[KC, Teo. 3.4.1, p. 102\]</span>
+<span class="nb-title">Teorema 3.14</span> <span class="nb-name">(punto fijo de Banach)</span>
 
 Sea $C\subset\mathbb{R}$ cerrado y $F:C\to C$ contractiva. Entonces $F$ tiene un único punto fijo $s\in C$, y $x_{n+1}=F(x_n)$ converge a $s$ para todo $x_0\in C$.
 
@@ -401,7 +402,7 @@ La cota (i) dice cuántos pasos dar antes de empezar; la (ii) sirve como criteri
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 3.16</span> <span class="nb-name">(verificar las hipótesis; \[KC, §3.4, p. 103\]).</span> Sea $F(x)=4+\frac13\sin2x$ en $C=\mathbb{R}$, que es cerrado, y $F(\mathbb{R})\subset\mathbb{R}$. Por el teorema del valor medio,
+<span class="nb-title">Ejemplo 3.16</span> <span class="nb-name">(verificar las hipótesis).</span> Sea $F(x)=4+\frac13\sin2x$ en $C=\mathbb{R}$, que es cerrado, y $F(\mathbb{R})\subset\mathbb{R}$. Por el teorema del valor medio,
 
 $$
 |F(x)-F(y)|=\tfrac13|\sin2x-\sin2y|=\tfrac23|\cos2\xi|\,|x-y|
@@ -436,7 +437,7 @@ En cambio, si $|F'(s)|>1$, los puntos cercanos se alejan de $s$: $e_{n+1}=F'(\xi
 
 <div class="nb nb-formal nb-teorema" id="teo-orden-pf">
 
-<span class="nb-title">Teorema 3.18</span> <span class="nb-name">(orden de la iteración de punto fijo)</span> <span class="nb-src">\[KC, §3.4, pp. 104–105\]</span>
+<span class="nb-title">Teorema 3.18</span> <span class="nb-name">(orden de la iteración de punto fijo)</span>
 
 Sea $s$ un punto fijo de $F$ y $x_{n+1}=F(x_n)$ con $x_n\to s$. Si $F\in C^q$ cerca de $s$ y
 
@@ -477,7 +478,7 @@ porque la suma es nula. Como $x_n\to s$, también $\xi_n\to s$, y por continuida
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 3.19</span> <span class="nb-name">(Newton como punto fijo; \[KC, §3.4, p. 105\]).</span> Para $F(x)=x-f(x)/f'(x)$,
+<span class="nb-title">Ejemplo 3.19</span> <span class="nb-name">(Newton como punto fijo).</span> Para $F(x)=x-f(x)/f'(x)$,
 
 $$
 F'(x)=1-\frac{f'(x)^2-f(x)f''(x)}{f'(x)^2}=\frac{f(x)f''(x)}{f'(x)^2}.
@@ -513,8 +514,8 @@ Los ejercicios de la lista (3.4: 1, 2, 3, 4, 6, 8, 12, 13, 15, 32, 35–41) son 
 
 <span class="nb-title">Observación 3.20.</span> Otros métodos del capítulo que no vimos:
 
-- Método de la secante, de orden $\frac12(1+\sqrt5)\approx1.62$ \[KC, §3.3, pp. 93–100\].
+- Método de la secante, de orden $\frac12(1+\sqrt5)\approx1.62$.
 
-- Raíces de polinomios: Horner, Newton para polinomios y método de Bairstow \[KC, §3.5, pp. 109–130\].
+- Raíces de polinomios: Horner, Newton para polinomios y método de Bairstow.
 
 </div>

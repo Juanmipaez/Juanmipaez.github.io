@@ -8,6 +8,7 @@ topics: ["Método de Galerkin","Método de Rayleigh–Ritz","Método de los elem
 language: es
 semester: "2026-II"
 updated: 2026-12-09
+references: ["KC §9.3, 9.4, pp. 636–639, 641–642"]
 titleEn: "Numerical solution of PDEs: finite elements"
 topicsEn: ["Galerkin method", "Rayleigh–Ritz method", "Finite element method"]
 draft: false
@@ -16,11 +17,11 @@ draft: false
 
 Comparación con diferencias finitas (§[7.8](/library/analisis-numerico/07-ecuaciones-diferenciales#subsec-pvf)): allí se aproxima la *ecuación* (las derivadas) en nodos; aquí se aproxima la *solución* por funciones. En 1D, con mallas uniformes, ambos llegan a la misma matriz tridiagonal.
 
-Ruta del libro \[KC, §9.4, pp. 634–642\]: Galerkin (idea general) $\to$ Rayleigh–Ritz (mejor aproximación en un producto interno) $\to$ elementos finitos (Rayleigh–Ritz con bases polinomiales a trozos).
+Ruta del libro: Galerkin (idea general) $\to$ Rayleigh–Ritz (mejor aproximación en un producto interno) $\to$ elementos finitos (Rayleigh–Ritz con bases polinomiales a trozos).
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 8.1</span> <span class="nb-name">(Dirichlet y Poisson)</span> <span class="nb-src">\[KC, §9.3, p. 630\]</span>
+<span class="nb-title">Definición 8.1</span> <span class="nb-name">(Dirichlet y Poisson)</span>
 
 En $\Omega\subset\mathbb{R}^2$ abierto: $\nabla^2u=u_{xx}+u_{yy}=0$ en $\Omega$, $u=g$ en $\partial\Omega$ (*Dirichlet*). Con $\nabla^2u=f$ es *Poisson*.
 
@@ -34,7 +35,7 @@ Para $Lu=f$ con $L$ *lineal*, se busca $u\approx\sum_{j=1}^nc_ju_j$ con funcione
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 8.2</span> <span class="nb-name">(Galerkin)</span> <span class="nb-src">\[KC, §9.4, pp. 635–636\]</span>
+<span class="nb-title">Definición 8.2</span> <span class="nb-name">(Galerkin)</span>
 
 Con funcionales lineales $\phi_1,\dots,\phi_n$, se resuelve el sistema $n\times n$
 
@@ -50,7 +51,7 @@ $$
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 8.3.</span> Truco para Dirichlet \[KC, pp. 636–639\]: elegir bases que ya cumplan la ecuación (armónicas, p. ej. $\operatorname{Re}(x+iy)^k$) y ajustar solo la frontera; o bases nulas en la frontera y ajustar la ecuación. Si la frontera no es homogénea, se parte $w=u+v$ con $\nabla^2v=0,\ v=g$ y $\nabla^2u=f,\ u=0$.
+<span class="nb-title">Observación 8.3.</span> Truco para Dirichlet: elegir bases que ya cumplan la ecuación (armónicas, p. ej. $\operatorname{Re}(x+iy)^k$) y ajustar solo la frontera; o bases nulas en la frontera y ajustar la ecuación. Si la frontera no es homogénea, se parte $w=u+v$ con $\nabla^2v=0,\ v=g$ y $\nabla^2u=f,\ u=0$.
 
 </div>
 
@@ -62,7 +63,7 @@ Problema: $\nabla^2u=f$ en $\Omega$, $u=0$ en $\partial\Omega$. Espacio $V$: fun
 
 <div class="nb nb-formal nb-teorema" id="teo-laplaciano">
 
-<span class="nb-title">Teorema 8.4</span> <span class="nb-name">($-\nabla^2$ es simétrico y positivo)</span> <span class="nb-src">\[KC, Teo. 9.4.1, p. 639\]</span>
+<span class="nb-title">Teorema 8.4</span> <span class="nb-name">($-\nabla^2$ es simétrico y positivo)</span>
 
 Para $u,v\in V$:
 
@@ -89,7 +90,7 @@ Así $[u,v]:=\iint_\Omega(u_xv_x+u_yv_y)$ es un producto interno en $V$ (*produc
 
 <div class="nb nb-formal nb-teorema" id="teo-ritz">
 
-<span class="nb-title">Teorema 8.5</span> <span class="nb-name">(ecuaciones de Rayleigh–Ritz)</span> <span class="nb-src">\[KC, §9.4, pp. 640–641\]</span>
+<span class="nb-title">Teorema 8.5</span> <span class="nb-name">(ecuaciones de Rayleigh–Ritz)</span>
 
 Si $u$ resuelve el problema y $u_1,\dots,u_n\in V$ son l. i., la mejor aproximación $\sum c_ju_j$ a $u$ en la norma de energía cumple
 
@@ -122,7 +123,7 @@ Es lo mismo que Galerkin clásico (por el Teorema [8.4](#teo-laplaciano), $\lan
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 8.6</span> <span class="nb-name">(elementos finitos)</span> <span class="nb-src">\[KC, §9.4, p. 641\]</span>
+<span class="nb-title">Definición 8.6</span> <span class="nb-name">(elementos finitos)</span>
 
 Galerkin / Rayleigh–Ritz con funciones base *polinomiales a trozos*.
 
@@ -130,7 +131,7 @@ Galerkin / Rayleigh–Ritz con funciones base *polinomiales a trozos*.
 
 **Por qué funciona:** una lineal a trozos no tiene segundas derivadas, pero $[u,v]$ solo pide *primeras*. Por eso se trabaja con el producto de energía y no con $\nabla^2$ directamente.
 
-**En 2D.** Se triangula $\Omega$ (triangulación *propia*: ningún vértice cae en medio de un lado de otro triángulo). Base: la *función nodal* de cada vértice interior $P_i$, lineal en cada triángulo, $1$ en $P_i$ y $0$ en los demás vértices. Su soporte son los triángulos que tocan $P_i$, así que $[u_i,u_j]=0$ salvo que $P_i,P_j$ sean vecinos: $K$ es *dispersa* \[KC, Figs. 9.5–9.6, pp. 641–642\].
+**En 2D.** Se triangula $\Omega$ (triangulación *propia*: ningún vértice cae en medio de un lado de otro triángulo). Base: la *función nodal* de cada vértice interior $P_i$, lineal en cada triángulo, $1$ en $P_i$ y $0$ en los demás vértices. Su soporte son los triángulos que tocan $P_i$, así que $[u_i,u_j]=0$ salvo que $P_i,P_j$ sean vecinos: $K$ es *dispersa*.
 
 **En 1D (el caso para hacer a mano).** Problema: $u''=f$ en $(0,1)$, $u(0)=u(1)=0$. Integrando por partes, $[u,v]=\int_0^1u'v'$. Malla $x_i=ih$, $h=\frac1{n+1}$; base de *sombreros* $\varphi_i$: $1$ en $x_i$, $0$ en los otros nodos, lineal entre nodos.
 

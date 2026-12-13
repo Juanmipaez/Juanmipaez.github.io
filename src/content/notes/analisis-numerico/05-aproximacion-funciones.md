@@ -8,6 +8,7 @@ topics: ["Interpolación polinomial","Diferencias divididas","Interpolación de 
 language: es
 semester: "2026-II"
 updated: 2026-11-03
+references: ["KC §6.1–6.4, 6.8, pp. 319–323, 341–342, 394"]
 titleEn: "Interpolation and function approximation"
 topicsEn: ["Polynomial interpolation", "Divided differences", "Hermite interpolation", "Piecewise interpolation (splines)", "Best approximation: least squares"]
 draft: false
@@ -20,7 +21,7 @@ Tenemos datos $(x_0,y_0),(x_1,y_1),\dots,(x_n,y_n)$ (por ejemplo, $y_i=f(x_i)$) 
 
 <div class="nb nb-formal nb-teorema" id="teo-interp">
 
-<span class="nb-title">Teorema 5.1</span> <span class="nb-name">(existencia y unicidad)</span> <span class="nb-src">\[KC, Teo. 6.1.1, p. 309\]</span>
+<span class="nb-title">Teorema 5.1</span> <span class="nb-name">(existencia y unicidad)</span>
 
 Si $x_0,x_1,\dots,x_n$ son reales distintos, para cualesquiera $y_0,\dots,y_n$ existe un único polinomio $p_n$ de grado $\le n$ tal que
 
@@ -59,13 +60,13 @@ Con $y=0$ la única solución es $a=0$ (por la unicidad, el único interpolante 
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 5.2.</span> $V$ es la matriz de *Vandermonde*, y por inducción $\det V=\prod_{0\le j<i\le n}(x_i-x_j)\neq0$ \[KC, Prob. 6.1.34\]. En la práctica no se resuelve este sistema: $V$ suele estar mal condicionada y hay formas más baratas de escribir $p_n$.
+<span class="nb-title">Observación 5.2.</span> $V$ es la matriz de *Vandermonde*, y por inducción $\det V=\prod_{0\le j<i\le n}(x_i-x_j)\neq0$. En la práctica no se resuelve este sistema: $V$ suele estar mal condicionada y hay formas más baratas de escribir $p_n$.
 
 </div>
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.3</span> <span class="nb-name">(forma de Lagrange)</span> <span class="nb-src">\[KC, §6.1, p. 312\]</span>
+<span class="nb-title">Definición 5.3</span> <span class="nb-name">(forma de Lagrange)</span>
 
 Las *funciones cardinales* de los nodos $x_0,\dots,x_n$ son
 
@@ -86,7 +87,7 @@ Cada $\ell_i$ tiene grado $n$ y depende solo de los nodos, no de los $y_i$; adem
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.4</span> <span class="nb-name">(forma de Newton)</span> <span class="nb-src">\[KC, §6.1, p. 309\]</span>
+<span class="nb-title">Definición 5.4</span> <span class="nb-name">(forma de Newton)</span>
 
 La *forma de Newton* del interpolante es
 
@@ -106,7 +107,7 @@ Así $p_n=p_{n-1}+c_n(x-x_0)\cdots(x-x_{n-1})$: agregar un punto solo agrega un 
 
 <div class="nb nb-formal nb-teorema" id="teo-error-interp">
 
-<span class="nb-title">Teorema 5.5</span> <span class="nb-name">(error de interpolación)</span> <span class="nb-src">\[KC, Teo. 6.1.2, p. 315\]</span>
+<span class="nb-title">Teorema 5.5</span> <span class="nb-name">(error de interpolación)</span>
 
 Sea $f\in C^{n+1}[a,b]$ y sea $p_n$ el polinomio de grado $\le n$ que interpola a $f$ en los nodos distintos $x_0,\dots,x_n\in[a,b]$. Para cada $x\in[a,b]$ existe $\xi_x\in(a,b)$ tal que
 
@@ -145,13 +146,13 @@ que es la fórmula buscada.
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 5.6</span> <span class="nb-name">(cota del error).</span> Si $p_9$ interpola a $f(x)=\sin x$ en diez nodos de $[0,1]$, entonces $|f^{(10)}|\le1$ y $\prod_{i=0}^{9}|x-x_i|\le1$ en $[0,1]$, luego $|\sin x-p_9(x)|\le1/10!<2.8\times10^{-7}$ para todo $x\in[0,1]$ \[KC, Ej. 6.1.3, p. 315\].
+<span class="nb-title">Ejemplo 5.6</span> <span class="nb-name">(cota del error).</span> Si $p_9$ interpola a $f(x)=\sin x$ en diez nodos de $[0,1]$, entonces $|f^{(10)}|\le1$ y $\prod_{i=0}^{9}|x-x_i|\le1$ en $[0,1]$, luego $|\sin x-p_9(x)|\le1/10!<2.8\times10^{-7}$ para todo $x\in[0,1]$.
 
 </div>
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 5.7.</span> En general *no* se puede concluir que $p_n\to f$ cuando $n\to\infty$: el factor $\prod(x-x_i)$ y las derivadas $f^{(n+1)}$ pueden crecer. El ejemplo clásico es la función de Runge $f(x)=1/(1+x^2)$ en $[-5,5]$ con nodos equiespaciados, donde $\|f-p_n\|_\infty\to\infty$ \[KC, p. 319\].
+<span class="nb-title">Observación 5.7.</span> En general *no* se puede concluir que $p_n\to f$ cuando $n\to\infty$: el factor $\prod(x-x_i)$ y las derivadas $f^{(n+1)}$ pueden crecer. El ejemplo clásico es la función de Runge $f(x)=1/(1+x^2)$ en $[-5,5]$ con nodos equiespaciados, donde $\|f-p_n\|_\infty\to\infty$.
 
 </div>
 
@@ -159,7 +160,7 @@ que es la fórmula buscada.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.8</span> <span class="nb-name">(polinomios de Chebyshev)</span> <span class="nb-src">\[KC, §6.1, p. 316\]</span>
+<span class="nb-title">Definición 5.8</span> <span class="nb-name">(polinomios de Chebyshev)</span>
 
 $$
 T_0(x)=1,\qquad T_1(x)=x,\qquad
@@ -172,7 +173,7 @@ Por ejemplo, $T_2=2x^2-1$, $T_3=4x^3-3x$, $T_4=8x^4-8x^2+1$.
 
 <div class="nb nb-formal nb-teorema" id="teo-cheb-cos">
 
-<span class="nb-title">Teorema 5.9</span> <span class="nb-name">(forma cerrada)</span> <span class="nb-src">\[KC, Teo. 6.1.3, p. 316\]</span>
+<span class="nb-title">Teorema 5.9</span> <span class="nb-name">(forma cerrada)</span>
 
 Para $x\in[-1,1]$,
 
@@ -204,7 +205,7 @@ De la forma cerrada y de la recurrencia salen las propiedades que se usan:
 
 <div class="nb nb-formal nb-proposicion" id="prop-cheb">
 
-<span class="nb-title">Proposición 5.10</span> <span class="nb-name">(propiedades de $T_n$)</span> <span class="nb-src">\[KC, §6.1, p. 317\]</span>
+<span class="nb-title">Proposición 5.10</span> <span class="nb-name">(propiedades de $T_n$)</span>
 
 Para $n\ge1$:
 
@@ -226,7 +227,7 @@ Para (iv): $\cos(n\arccos x)=0\iff n\arccos x=(2k+1)\frac{\pi}{2}$, y $\arccos x
 
 <div class="nb nb-formal nb-teorema" id="teo-monicos">
 
-<span class="nb-title">Teorema 5.11</span> <span class="nb-name">(polinomios mónicos)</span> <span class="nb-src">\[KC, Teo. 6.1.4, p. 317\]</span>
+<span class="nb-title">Teorema 5.11</span> <span class="nb-name">(polinomios mónicos)</span>
 
 Si $p$ es un polinomio mónico de grado $n$, entonces
 
@@ -259,7 +260,7 @@ Aplicado a $\prod_{i=0}^{n}(x-x_i)$, que es mónico de grado $n+1$, el Teorema 
 
 <div class="nb nb-formal nb-corolario" id="cor-nodos-cheb">
 
-<span class="nb-title">Corolario 5.12</span> <span class="nb-name">(nodos de Chebyshev)</span> <span class="nb-src">\[KC, Teo. 6.1.5, p. 318\]</span>
+<span class="nb-title">Corolario 5.12</span> <span class="nb-name">(nodos de Chebyshev)</span>
 
 Si $f\in C^{n+1}[-1,1]$ y los nodos son los ceros de $T_{n+1}$,
 
@@ -299,7 +300,7 @@ $$
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.14</span> <span class="nb-name">(Weierstrass)</span> <span class="nb-src">\[KC, Teo. 6.1.8, p. 320\]</span>
+<span class="nb-title">Teorema 5.14</span> <span class="nb-name">(Weierstrass)</span>
 
 Si $f\in C[a,b]$ y $\varepsilon>0$, existe un polinomio $p$ con
 
@@ -309,11 +310,11 @@ $$
 
 </div>
 
-La prueba del libro usa los polinomios de Bernstein y el teorema de Bohman–Korovkin \[KC, pp. 320–323\]. Los polinomios sí aproximan uniformemente a cualquier continua, pero la interpolación es más delicada:
+La prueba del libro usa los polinomios de Bernstein y el teorema de Bohman–Korovkin. Los polinomios sí aproximan uniformemente a cualquier continua, pero la interpolación es más delicada:
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.15</span> <span class="nb-name">(Marcinkiewicz)</span> <span class="nb-src">\[KC, Teo. 6.1.7, p. 320\]</span>
+<span class="nb-title">Teorema 5.15</span> <span class="nb-name">(Marcinkiewicz)</span>
 
 Si $f\in C[a,b]$, existe un sistema de nodos $\{x_i^{(n)}\}_{i=0}^{n}\subset[a,b]$, $n\ge0$, tal que los interpolantes $p_n$ de $f$ en esos nodos cumplen $\|f-p_n\|_\infty\to0$.
 
@@ -321,7 +322,7 @@ Si $f\in C[a,b]$, existe un sistema de nodos $\{x_i^{(n)}\}_{i=0}^{n}\subset[a,b
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 5.16.</span> El orden de los cuantificadores importa. Por el teorema de Faber \[KC, Teo. 6.1.6, p. 320\], para *cada* sistema de nodos fijo existe una $f$ continua cuyos interpolantes no convergen uniformemente a ella. Los nodos buenos dependen de $f$.
+<span class="nb-title">Observación 5.16.</span> El orden de los cuantificadores importa. Por el teorema de Faber, para *cada* sistema de nodos fijo existe una $f$ continua cuyos interpolantes no convergen uniformemente a ella. Los nodos buenos dependen de $f$.
 
 </div>
 
@@ -331,7 +332,7 @@ Si $f\in C[a,b]$, existe un sistema de nodos $\{x_i^{(n)}\}_{i=0}^{n}\subset[a,b
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.17</span> <span class="nb-name">(diferencia dividida)</span> <span class="nb-src">\[KC, §6.2, p. 329\]</span>
+<span class="nb-title">Definición 5.17</span> <span class="nb-name">(diferencia dividida)</span>
 
 Sean $x_0,\dots,x_n$ distintos. La *diferencia dividida* $f[x_0,x_1,\dots,x_n]$ es el coeficiente de $x^n$ en el polinomio de grado $\le n$ que interpola a $f$ en $x_0,\dots,x_n$. En particular
 
@@ -349,7 +350,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-difdiv-rec">
 
-<span class="nb-title">Teorema 5.18</span> <span class="nb-name">(fórmula recursiva)</span> <span class="nb-src">\[KC, Teo. 6.2.1, p. 330\]</span>
+<span class="nb-title">Teorema 5.18</span> <span class="nb-name">(fórmula recursiva)</span>
 
 $$
 f[x_0,x_1,\dots,x_n]
@@ -402,7 +403,7 @@ $$
     \end{array}
 $$
 
-Por ejemplo, $f[3,1,5]=\bigl(\tfrac54-2\bigr)/(5-3)=-\tfrac38$. La fila de arriba da \[KC, Ej. 6.2.1–2, p. 331\]
+Por ejemplo, $f[3,1,5]=\bigl(\tfrac54-2\bigr)/(5-3)=-\tfrac38$. La fila de arriba da
 
 $$
 p_3(x)=1+2(x-3)-\tfrac38(x-3)(x-1)+\tfrac{7}{40}(x-3)(x-1)(x-5).
@@ -412,7 +413,7 @@ $$
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.20</span> <span class="nb-name">(simetría)</span> <span class="nb-src">\[KC, Teo. 6.2.2, p. 333\]</span>
+<span class="nb-title">Teorema 5.20</span> <span class="nb-name">(simetría)</span>
 
 Si $(z_0,\dots,z_n)$ es una permutación de $(x_0,\dots,x_n)$, entonces
 
@@ -430,7 +431,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-error-newton">
 
-<span class="nb-title">Teorema 5.21</span> <span class="nb-name">(error en la forma de Newton)</span> <span class="nb-src">\[KC, Teo. 6.2.3, p. 333\]</span>
+<span class="nb-title">Teorema 5.21</span> <span class="nb-name">(error en la forma de Newton)</span>
 
 Si $p_n$ interpola a $f$ en los nodos distintos $x_0,\dots,x_n$ y $t$ no es un nodo, entonces
 
@@ -460,7 +461,7 @@ Evaluando en $x=t$ y usando $q(t)=f(t)$ se obtiene la fórmula.
 
 <div class="nb nb-formal nb-teorema" id="teo-difdiv-deriv">
 
-<span class="nb-title">Teorema 5.22</span> <span class="nb-name">(diferencias divididas y derivadas)</span> <span class="nb-src">\[KC, Teo. 6.2.4, p. 333\]</span>
+<span class="nb-title">Teorema 5.22</span> <span class="nb-name">(diferencias divididas y derivadas)</span>
 
 Si $f\in C^n[a,b]$ y $x_0,\dots,x_n\in[a,b]$ son distintos, existe $\xi\in(a,b)$ tal que
 
@@ -502,7 +503,7 @@ Ahora, además de valores, se interpolan derivadas.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.23</span> <span class="nb-name">(problema de Hermite)</span> <span class="nb-src">\[KC, §6.3, p. 340\]</span>
+<span class="nb-title">Definición 5.23</span> <span class="nb-name">(problema de Hermite)</span>
 
 Dados nodos distintos $x_0,\dots,x_n$ y enteros $k_i\ge1$, se busca $p$ con
 
@@ -516,7 +517,7 @@ Si se prescribe una derivada en un nodo, se prescriben también todas las de ord
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.24</span> <span class="nb-name">(existencia y unicidad)</span> <span class="nb-src">\[KC, Teo. 6.3.1, p. 340\]</span>
+<span class="nb-title">Teorema 5.24</span> <span class="nb-name">(existencia y unicidad)</span>
 
 Existe un único polinomio $p$ de grado $\le m$ que cumple las condiciones de Hermite.
 
@@ -541,7 +542,7 @@ f[\underbrace{x_0,x_0,\dots,x_0}_{k+1}]=\frac{1}{k!}\,f^{(k)}(x_0),
   \qquad\text{en particular}\quad f[x_0,x_0]=f'(x_0).
 $$
 
-En la tabla, cada nodo se escribe tantas veces como condiciones tenga; donde aparezca una diferencia con todos los argumentos iguales se pone $f^{(k)}(x_0)/k!$, y el resto se calcula con la fórmula recursiva \[KC, pp. 341–342\].
+En la tabla, cada nodo se escribe tantas veces como condiciones tenga; donde aparezca una diferencia con todos los argumentos iguales se pone $f^{(k)}(x_0)/k!$, y el resto se calcula con la fórmula recursiva.
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -557,13 +558,13 @@ $$
     \end{array}
 $$
 
-De la fila de arriba, $p(x)=2+3(x-1)+(x-1)^2+2(x-1)^2(x-2)-(x-1)^2(x-2)^2$ \[KC, Ej. 6.3.3, p. 343\].
+De la fila de arriba, $p(x)=2+3(x-1)+(x-1)^2+2(x-1)^2(x-2)-(x-1)^2(x-2)^2$.
 
 </div>
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.26</span> <span class="nb-name">(error de Hermite)</span> <span class="nb-src">\[KC, Teo. 6.3.2, p. 344\]</span>
+<span class="nb-title">Teorema 5.26</span> <span class="nb-name">(error de Hermite)</span>
 
 Sean $x_0,\dots,x_n\in[a,b]$ distintos, $f\in C^{2n+2}[a,b]$ y $p$ el polinomio de grado $\le2n+1$ con $p(x_i)=f(x_i)$ y $p'(x_i)=f'(x_i)$ para $0\le i\le n$. Para cada $x\in[a,b]$ existe $\xi\in(a,b)$ tal que
 
@@ -593,7 +594,7 @@ Con muchos nodos, un solo polinomio de grado alto oscila (Runge). La alternativa
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.27</span> <span class="nb-name">(spline)</span> <span class="nb-src">\[KC, §6.4, p. 349\]</span>
+<span class="nb-title">Definición 5.27</span> <span class="nb-name">(spline)</span>
 
 Sean $t_0<t_1<\dots<t_n$ (*nodos*). Una función $S$ es un *spline de grado $k$* si
 
@@ -647,7 +648,7 @@ condiciones. Faltan $2$, que se imponen en los extremos y dan los distintos tipo
 
 <div class="nb nb-formal nb-proposicion" id="prop-spline-sistema">
 
-<span class="nb-title">Proposición 5.28</span> <span class="nb-name">(sistema para el spline cúbico)</span> <span class="nb-src">\[KC, §6.4, pp. 351–352\]</span>
+<span class="nb-title">Proposición 5.28</span> <span class="nb-name">(sistema para el spline cúbico)</span>
 
 Sean $h_i=t_{i+1}-t_i$ y $z_i=S''(t_i)$. En $[t_i,t_{i+1}]$,
 
@@ -710,7 +711,7 @@ Igualando ($S'$ continua en $t_i$, $1\le i\le n-1$) y multiplicando por $6$ se o
 
 <div class="nb nb-formal nb-teorema" id="teo-spline-optimo">
 
-<span class="nb-title">Teorema 5.30</span> <span class="nb-name">(optimalidad del spline natural)</span> <span class="nb-src">\[KC, Teo. 6.4.1, p. 355\]</span>
+<span class="nb-title">Teorema 5.30</span> <span class="nb-name">(optimalidad del spline natural)</span>
 
 Sean $f\in C^2[a,b]$, $a=t_0<t_1<\dots<t_n=b$ y $S$ el spline cúbico natural que interpola a $f$ en los $t_i$. Entonces
 
@@ -757,7 +758,7 @@ Como $|f''|$ aproxima la curvatura de $y=f(x)$, el teorema dice que entre todas 
 
 <div class="nb nb-formal nb-corolario">
 
-<span class="nb-title">Corolario 5.31</span> <span class="nb-name">(spline sujeto)</span> <span class="nb-src">\[KC, §6.4, p. 356\]</span>
+<span class="nb-title">Corolario 5.31</span> <span class="nb-name">(spline sujeto)</span>
 
 La misma desigualdad vale si $S$ es el spline cúbico sujeto con $S'(a)=f'(a)$ y $S'(b)=f'(b)$.
 
@@ -777,7 +778,7 @@ Ahora no se exige pasar por los datos: dada $f$, se busca $g$ en una clase dada 
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.32</span> <span class="nb-name">(mejor aproximación)</span> <span class="nb-src">\[KC, §6.8, p. 392\]</span>
+<span class="nb-title">Definición 5.32</span> <span class="nb-name">(mejor aproximación)</span>
 
 Sea $E$ un espacio lineal normado y $G\subseteq E$ un subespacio. Para $f\in E$,
 
@@ -793,7 +794,7 @@ El caso clásico es $E=C[a,b]$ con $\|\cdot\|_\infty$ y $G=\Pi_n$ (polinomios de
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.33</span> <span class="nb-name">(existencia)</span> <span class="nb-src">\[KC, Teo. 6.8.1, p. 393\]</span>
+<span class="nb-title">Teorema 5.33</span> <span class="nb-name">(existencia)</span>
 
 Si $G$ es un subespacio de dimensión finita de un espacio normado $E$, todo $f\in E$ tiene al menos una mejor aproximación en $G$.
 
@@ -819,13 +820,13 @@ $K$ es cerrado (preimagen de $[0,\|f\|]$ por la función continua $g\mapsto\|f-g
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 5.34.</span> En general la mejor aproximación no es única: con $\|\cdot\|_\infty$ en $[0,\pi/2]$, $\cos x$ tiene infinitas mejores aproximaciones de la forma $\lambda x$ \[KC, p. 394\]. En espacios con producto interno sí es única.
+<span class="nb-title">Observación 5.34.</span> En general la mejor aproximación no es única: con $\|\cdot\|_\infty$ en $[0,\pi/2]$, $\cos x$ tiene infinitas mejores aproximaciones de la forma $\lambda x$. En espacios con producto interno sí es única.
 
 </div>
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 5.35</span> <span class="nb-name">(espacio con producto interno)</span> <span class="nb-src">\[KC, §6.8, p. 394\]</span>
+<span class="nb-title">Definición 5.35</span> <span class="nb-name">(espacio con producto interno)</span>
 
 Un espacio lineal real $E$ con una función $\langle\cdot,\cdot\rangle:E\times E\to\mathbb{R}$ tal que, para $f,g,h\in E$ y $\alpha,\beta\in\mathbb{R}$,
 
@@ -846,7 +847,7 @@ con la norma $\|f\|=\sqrt{\langle f,f\rangle}$. Escribimos $f\perp g$ si $\langl
 
 <div class="nb nb-formal nb-teorema" id="teo-ortogonalidad">
 
-<span class="nb-title">Teorema 5.36</span> <span class="nb-name">(caracterización por ortogonalidad)</span> <span class="nb-src">\[KC, Teo. 6.8.2, p. 395\]</span>
+<span class="nb-title">Teorema 5.36</span> <span class="nb-name">(caracterización por ortogonalidad)</span>
 
 Sea $G$ un subespacio de un espacio con producto interno $E$, $f\in E$ y $g\in G$. Entonces
 
@@ -895,7 +896,7 @@ $$
   \qquad i=1,\dots,n.
 $$
 
-La matriz $(\langle g_j,g_i\rangle)$ es la *matriz de Gram*; es invertible si los $g_j$ son linealmente independientes \[KC, Lema 6.8.4, p. 403\].
+La matriz $(\langle g_j,g_i\rangle)$ es la *matriz de Gram*; es invertible si los $g_j$ son linealmente independientes.
 
 <div class="nb nb-plain nb-ejemplo">
 
@@ -913,7 +914,7 @@ $$
     \end{pmatrix},
 $$
 
-con solución $c_1\approx0.99998$, $c_2\approx-0.16652$, $c_3\approx0.00802$ (cerca de Taylor: $1$, $-1/6$, $1/120$). La matriz es tipo Hilbert, mal condicionada: la base de monomios es mala para cálculo numérico \[KC, Ej. 6.8.1, pp. 396–397\].
+con solución $c_1\approx0.99998$, $c_2\approx-0.16652$, $c_3\approx0.00802$ (cerca de Taylor: $1$, $-1/6$, $1/120$). La matriz es tipo Hilbert, mal condicionada: la base de monomios es mala para cálculo numérico.
 
 </div>
 
@@ -921,7 +922,7 @@ Con una base ortonormal ($\langle g_i,g_j\rangle=\delta_{ij}$) la matriz de Gram
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 5.39</span> <span class="nb-name">(base ortonormal)</span> <span class="nb-src">\[KC, Teo. 6.8.3, p. 397\]</span>
+<span class="nb-title">Teorema 5.39</span> <span class="nb-name">(base ortonormal)</span>
 
 Si $\{g_1,\dots,g_n\}$ es un sistema ortonormal en $E$ y $G=\operatorname{gen}\{g_1,\dots,g_n\}$, la mejor aproximación de $f$ en $G$ es
 
@@ -945,4 +946,4 @@ que es cero si y solo si $c_j=\langle f,g_j\rangle$.
 
 </div>
 
-Las bases ortonormales se obtienen con Gram–Schmidt \[KC, Teo. 6.8.4, p. 399\]; aplicado a $1,x,x^2,\dots$ da una recurrencia de tres términos \[KC, Teo. 6.8.5, p. 400\], que en $[-1,1]$ con $w=1$ produce los polinomios de Legendre y con $w=1/\sqrt{1-x^2}$ los de Chebyshev \[KC, Ej. 6.8.2–3, pp. 400–401\].
+Las bases ortonormales se obtienen con Gram–Schmidt; aplicado a $1,x,x^2,\dots$ da una recurrencia de tres términos, que en $[-1,1]$ con $w=1$ produce los polinomios de Legendre y con $w=1/\sqrt{1-x^2}$ los de Chebyshev.

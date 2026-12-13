@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { getSubjects, getNotes, noteSlug, noteText, subjectText, topicNumber } from '../../../../data/content';
+import { bookText, getSubjects, getNotes, noteSlug, noteText, subjectText, topicNumber } from '../../../../data/content';
 import { href, langFromParam, langPaths, useT } from '../../../../i18n';
 
 export async function getStaticPaths() {
@@ -17,7 +17,7 @@ const { subject, notes } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
 const { title, sub, description } = subjectText(subject, lang);
-const { pdf, semester } = subject.data;
+const { pdf, semester, references } = subject.data;
 const rows = notes.map((n) => ({ note: n, ...noteText(n, lang) }));
 
 // Topics are already in order; keep consecutive topics of the same part together.
@@ -65,5 +65,21 @@ for (const r of rows) {
         </ul>
       </section>
     ))
+  )}
+  {references.length > 0 && (
+    <section class="section" id="references">
+      <div class="section-header"><h2 class="section-title">{t('library.references')}</h2></div>
+      <ul class="refs">
+        {references.map((book) => {
+          const { authors, title: bookTitle, rest } = bookText(book, lang);
+          return (
+            <li class="refs-item">
+              <span class="refs-key">[{book.key}]</span>
+              <span>{authors}, <cite>{bookTitle}</cite>{rest && `, ${rest}`}.</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   )}
 </Base>

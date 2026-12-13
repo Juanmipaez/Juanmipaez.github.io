@@ -8,6 +8,7 @@ topics: ["Factorización LU y de Cholesky","Normas y número de condición","Ser
 language: es
 semester: "2026-II"
 updated: 2026-10-20
+references: ["KC §4.2–4.7, 5.0–5.2, 5.5, pp. 157, 238"]
 titleEn: "Numerical linear algebra"
 topicsEn: ["LU and Cholesky factorization", "Norms and condition number", "Neumann series (supplementary)", "Iterative methods", "Steepest descent and conjugate gradient", "Eigenvalues"]
 draft: false
@@ -37,17 +38,17 @@ La factorización se hace una vez y sirve para muchos $b$ distintos.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.1</span> <span class="nb-name">(menores principales)</span> <span class="nb-src">\[KC, §4.2, p. 156\]</span>
+<span class="nb-title">Definición 4.1</span> <span class="nb-name">(menores principales)</span>
 
 Para $A\in\mathbb{R}^{n\times n}$ y $1\le k\le n$, el $k$-ésimo *menor principal* de $A$ es la submatriz $A_k=(a_{ij})_{1\le i,j\le k}$ (la esquina superior izquierda de tamaño $k$). En particular, $A_n=A$.
 
 </div>
 
-Igualando entradas en $A=LU$ se obtiene $a_{ij}=\sum_{s=1}^{\min(i,j)}l_{is}u_{sj}$: son $n^2$ ecuaciones para $n^2+n$ incógnitas, así que hay que fijar $n$ de ellas. Fijar $l_{ii}=1$ da la factorización de *Doolittle*; $u_{ii}=1$, la de *Crout*; y $U=L^{T}$, la de *Cholesky* \[KC, §4.2\].
+Igualando entradas en $A=LU$ se obtiene $a_{ij}=\sum_{s=1}^{\min(i,j)}l_{is}u_{sj}$: son $n^2$ ecuaciones para $n^2+n$ incógnitas, así que hay que fijar $n$ de ellas. Fijar $l_{ii}=1$ da la factorización de *Doolittle*; $u_{ii}=1$, la de *Crout*; y $U=L^{T}$, la de *Cholesky*.
 
 <div class="nb nb-formal nb-teorema" id="teo-lu">
 
-<span class="nb-title">Teorema 4.2</span> <span class="nb-name">(existencia de LU)</span> <span class="nb-src">\[KC, Teo. 4.2.1, p. 156\]</span>
+<span class="nb-title">Teorema 4.2</span> <span class="nb-name">(existencia de LU)</span>
 
 Si todos los menores principales $A_1,\dots,A_n$ de $A$ son no singulares, entonces $A$ tiene una factorización $A=LU$, con $L$ triangular inferior y $U$ triangular superior.
 
@@ -63,7 +64,7 @@ La eliminación gaussiana construye esta factorización: $U$ es la matriz final 
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.3</span> <span class="nb-name">(pivotes no nulos)</span> <span class="nb-src">\[KC, Teo. 4.3.1, p. 166\]</span>
+<span class="nb-title">Teorema 4.3</span> <span class="nb-name">(pivotes no nulos)</span>
 
 Si en la eliminación gaussiana sin intercambio de filas todos los pivotes $a^{(k)}_{kk}$ son distintos de cero, entonces $A=LU$, donde $L$ es triangular inferior con unos en la diagonal y entradas $l_{ik}$ iguales a los multiplicadores, y $U$ es la matriz triangular que queda al final.
 
@@ -77,7 +78,7 @@ Si en la eliminación gaussiana sin intercambio de filas todos los pivotes $a^{(
 
 <div class="nb nb-formal nb-teorema" id="teo-cholesky">
 
-<span class="nb-title">Teorema 4.5</span> <span class="nb-name">(Cholesky)</span> <span class="nb-src">\[KC, Teo. 4.2.2, p. 157\]</span>
+<span class="nb-title">Teorema 4.5</span> <span class="nb-name">(Cholesky)</span>
 
 Si $A$ es real, simétrica ($A=A^{T}$) y definida positiva ($x^{T}Ax>0$ para todo $x\neq0$), entonces $A$ tiene una única factorización
 
@@ -107,7 +108,7 @@ $$
 
 El lado izquierdo es triangular superior y el derecho triangular inferior; así que ambos son una matriz diagonal $D$. Entonces $U=DL^{T}$ y $A=LDL^{T}$.
 
-Para ver que $d_{ii}>0$, sea $y\neq0$ con $L^{T}y=e_i$ (existe porque $L^{T}$ es invertible). Entonces $0<y^{T}Ay=e_i^{T}De_i=d_{ii}$. Con $\tilde L=LD^{1/2}$ queda $A=\tilde L\tilde L^{T}$, y $\tilde L$ tiene diagonal $\sqrt{d_{ii}}>0$. La unicidad sale de la unicidad de $A=LU$ con $l_{ii}=1$ \[KC, p. 157\].
+Para ver que $d_{ii}>0$, sea $y\neq0$ con $L^{T}y=e_i$ (existe porque $L^{T}$ es invertible). Entonces $0<y^{T}Ay=e_i^{T}De_i=d_{ii}$. Con $\tilde L=LD^{1/2}$ queda $A=\tilde L\tilde L^{T}$, y $\tilde L$ tiene diagonal $\sqrt{d_{ii}}>0$. La unicidad sale de la unicidad de $A=LU$ con $l_{ii}=1$.
 
 </div>
 
@@ -128,17 +129,17 @@ Sin intercambiar filas, el pivote es $\varepsilon$ y el multiplicador $1/\vareps
 
 </div>
 
-La solución general es el *pivoteo*: en cada paso se elige como pivote la entrada de mayor tamaño (relativo a su fila, en el pivoteo parcial escalado), y se obtiene $PA=LU$ con $P$ una matriz de permutación \[KC, §4.3, pp. 164–174\].
+La solución general es el *pivoteo*: en cada paso se elige como pivote la entrada de mayor tamaño (relativo a su fila, en el pivoteo parcial escalado), y se obtiene $PA=LU$ con $P$ una matriz de permutación.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.7</span> <span class="nb-name">(matriz diagonalmente dominante)</span> <span class="nb-src">\[KC, §4.3, p. 177\]</span>
+<span class="nb-title">Definición 4.7</span> <span class="nb-name">(matriz diagonalmente dominante)</span>
 
 $A$ es *diagonalmente dominante* si $|a_{ii}|>\sum_{j\neq i}|a_{ij}|$ para todo $i$.
 
 </div>
 
-Toda matriz diagonalmente dominante es no singular y tiene factorización LU sin pivoteo \[KC, Cor. 4.3.1, p. 178\]. Esta propiedad vuelve a aparecer en los métodos iterativos (§[4.4](#subsec-iterativos)).
+Toda matriz diagonalmente dominante es no singular y tiene factorización LU sin pivoteo. Esta propiedad vuelve a aparecer en los métodos iterativos (§[4.4](#subsec-iterativos)).
 
 ## Normas y número de condición
 
@@ -146,7 +147,7 @@ Toda matriz diagonalmente dominante es no singular y tiene factorización LU sin
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.8</span> <span class="nb-name">(norma vectorial)</span> <span class="nb-src">\[KC, §4.4, p. 186\]</span>
+<span class="nb-title">Definición 4.8</span> <span class="nb-name">(norma vectorial)</span>
 
 Una *norma* en $\mathbb{R}^n$ es una función $\|\cdot\|:\mathbb{R}^n\to[0,\infty)$ tal que
 
@@ -166,7 +167,7 @@ Las usuales son $\|x\|_1=\sum_i|x_i|$, $\|x\|_2=\bigl(\sum_i x_i^2\bigr)^{1/2}$ 
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.9</span> <span class="nb-name">(norma matricial subordinada)</span> <span class="nb-src">\[KC, Teo. 4.4.1, p. 188\]</span>
+<span class="nb-title">Teorema 4.9</span> <span class="nb-name">(norma matricial subordinada)</span>
 
 Si $\|\cdot\|$ es una norma en $\mathbb{R}^n$, entonces
 
@@ -190,7 +191,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-norma-inf">
 
-<span class="nb-title">Teorema 4.11</span> <span class="nb-name">(norma infinito)</span> <span class="nb-src">\[KC, Teo. 4.4.2, p. 189\]</span>
+<span class="nb-title">Teorema 4.11</span> <span class="nb-name">(norma infinito)</span>
 
 La norma matricial subordinada a $\|\cdot\|_\infty$ es la máxima suma por filas:
 
@@ -229,7 +230,7 @@ $$
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.12</span> <span class="nb-name">(espectro y radio espectral)</span> <span class="nb-src">\[KC, §4.6\]</span>
+<span class="nb-title">Definición 4.12</span> <span class="nb-name">(espectro y radio espectral)</span>
 
 El *espectro* $\sigma(B)$ de $B\in\mathbb{R}^{n\times n}$ es el conjunto de sus valores propios (en $\mathbb{C}$), y su *radio espectral* es
 
@@ -241,7 +242,7 @@ $$
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 4.13.</span> Las otras dos normas subordinadas usuales son $\|A\|_1=\max_j\sum_i|a_{ij}|$, la máxima suma por columnas (la prueba es análoga, tomando $x=e_k$ con $k$ la columna del máximo), y $\|A\|_2=\sqrt{\rho(A^{T}A)}$ \[KC, §4.4\].
+<span class="nb-title">Observación 4.13.</span> Las otras dos normas subordinadas usuales son $\|A\|_1=\max_j\sum_i|a_{ij}|$, la máxima suma por columnas (la prueba es análoga, tomando $x=e_k$ con $k$ la columna del máximo), y $\|A\|_2=\sqrt{\rho(A^{T}A)}$.
 
 </div>
 
@@ -249,7 +250,7 @@ $$
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.14</span> <span class="nb-name">(número de condición)</span> <span class="nb-src">\[KC, §4.4, p. 191\]</span>
+<span class="nb-title">Definición 4.14</span> <span class="nb-name">(número de condición)</span>
 
 Para $A$ invertible y una norma subordinada,
 
@@ -293,7 +294,7 @@ En (a), $\kappa(A)$ es el factor que amplifica el error relativo de los datos en
 
 <div class="nb nb-formal nb-teorema" id="teo-residuo">
 
-<span class="nb-title">Teorema 4.16</span> <span class="nb-name">(cotas con el residuo)</span> <span class="nb-src">\[KC, Teo. 4.4.3, p. 192\]</span>
+<span class="nb-title">Teorema 4.16</span> <span class="nb-name">(cotas con el residuo)</span>
 
 Sea $\tilde x$ una aproximación de la solución $x$ de $Ax=b$, con residuo $r=b-A\tilde x$ y error $e=x-\tilde x$. Entonces
 
@@ -343,7 +344,7 @@ Con $\delta=10^{-4}$, $\kappa_\infty(A)\approx4\times10^{4}$: se pueden perder u
 
 <div class="nb nb-formal nb-teorema" id="teo-neumann">
 
-<span class="nb-title">Teorema 4.19</span> <span class="nb-name">(serie de Neumann)</span> <span class="nb-src">\[KC, Teo. 4.5.1, p. 198\]</span>
+<span class="nb-title">Teorema 4.19</span> <span class="nb-name">(serie de Neumann)</span>
 
 Si $\|A\|<1$ para una norma subordinada, entonces $I-A$ es invertible y
 
@@ -363,7 +364,7 @@ $$
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.20</span> <span class="nb-name">(inversas aproximadas)</span> <span class="nb-src">\[KC, Teo. 4.5.2, p. 200\]</span>
+<span class="nb-title">Teorema 4.20</span> <span class="nb-name">(inversas aproximadas)</span>
 
 Si $\|I-AB\|<1$, entonces $A$ y $B$ son invertibles y
 
@@ -385,7 +386,7 @@ Lo que hay que retener:
 
 - *Una inversa aproximada se puede mejorar.* Si $B\approx A^{-1}$ en el sentido $\|I-AB\|<1$, entonces $A$ es invertible y $B$ es el primer término de una serie para $A^{-1}$.
 
-- *Refinamiento iterativo.* Con $B\approx A^{-1}$ (por ejemplo, los factores LU calculados con redondeo), la iteración $x^{(k+1)}=x^{(k)}+B\bigl(b-Ax^{(k)}\bigr)$ converge a la solución si $\|I-BA\|<1$ \[KC, Teo. 4.5.3, p. 202\]: se corrige con el residuo.
+- *Refinamiento iterativo.* Con $B\approx A^{-1}$ (por ejemplo, los factores LU calculados con redondeo), la iteración $x^{(k+1)}=x^{(k)}+B\bigl(b-Ax^{(k)}\bigr)$ converge a la solución si $\|I-BA\|<1$: se corrige con el residuo.
 
 - *Conexión con lo que sigue.* Esa iteración es un método iterativo con $Q^{-1}=B$, y la condición $\|I-Q^{-1}A\|<1$ es la del Teorema [4.21](#teo-iterativo-suf).
 
@@ -413,7 +414,7 @@ Se busca un $Q$ con el que cada paso sea barato y la convergencia rápida.
 
 <div class="nb nb-formal nb-teorema" id="teo-iterativo-suf">
 
-<span class="nb-title">Teorema 4.21</span> <span class="nb-name">(condición suficiente)</span> <span class="nb-src">\[KC, Teo. 4.6.1, p. 210\]</span>
+<span class="nb-title">Teorema 4.21</span> <span class="nb-name">(condición suficiente)</span>
 
 Si $\|I-Q^{-1}A\|<1$ para alguna norma subordinada, la sucesión $x^{(k)}$ converge a la solución de $Ax=b$ para cualquier $x^{(0)}$.
 
@@ -440,7 +441,7 @@ porque $\|G\|=\|I-Q^{-1}A\|<1$.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.22</span> <span class="nb-name">(Richardson, Jacobi, Gauss–Seidel)</span> <span class="nb-src">\[KC, §4.6\]</span>
+<span class="nb-title">Definición 4.22</span> <span class="nb-name">(Richardson, Jacobi, Gauss–Seidel)</span>
 
 Sea $A=D-C_L-C_U$, con $D$ la diagonal de $A$ y $-C_L$, $-C_U$ sus partes estrictamente triangular inferior y superior.
 
@@ -463,7 +464,7 @@ Sea $A=D-C_L-C_U$, con $D$ la diagonal de $A$ y $-C_L$, $-C_U$ sus partes estric
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.23</span> <span class="nb-name">(Jacobi con dominancia diagonal)</span> <span class="nb-src">\[KC, Teo. 4.6.2, p. 212\]</span>
+<span class="nb-title">Teorema 4.23</span> <span class="nb-name">(Jacobi con dominancia diagonal)</span>
 
 Si $A$ es diagonalmente dominante, el método de Jacobi converge para cualquier $x^{(0)}$.
 
@@ -481,7 +482,7 @@ y se aplica el Teorema [4.21](#teo-iterativo-suf).
 
 </div>
 
-Si $A$ es diagonalmente dominante, Gauss–Seidel también converge para cualquier $x^{(0)}$ \[KC, Teo. 4.6.6, p. 216\]. En las diapositivas el enunciado de este teorema dice “Jacobi” por error.
+Si $A$ es diagonalmente dominante, Gauss–Seidel también converge para cualquier $x^{(0)}$. En las diapositivas el enunciado de este teorema dice “Jacobi” por error.
 
 **La condición exacta: el radio espectral.** El Teorema [4.21](#teo-iterativo-suf) depende de la norma elegida. La condición que no depende de ninguna norma es $\rho(G)<1$.
 
@@ -493,17 +494,17 @@ Si $A$ es diagonalmente dominante, Gauss–Seidel también converge para cualqui
 
 <div class="nb nb-formal nb-teorema" id="teo-rho-inf">
 
-<span class="nb-title">Teorema 4.25</span> <span class="nb-name">(radio espectral como ínfimo)</span> <span class="nb-src">\[KC, Teo. 4.6.4, p. 214\]</span>
+<span class="nb-title">Teorema 4.25</span> <span class="nb-name">(radio espectral como ínfimo)</span>
 
 $\rho(A)=\inf\|A\|$, donde el ínfimo se toma sobre todas las normas subordinadas. Es decir, para cada $\varepsilon>0$ hay una norma subordinada con $\|A\|\le\rho(A)+\varepsilon$.
 
 </div>
 
-La prueba usa que toda matriz es semejante a una triangular superior cuyas entradas fuera de la diagonal son tan pequeñas como se quiera \[KC, Teo. 4.6.3, p. 214\], una consecuencia del teorema de Schur (Teorema [4.40](#teo-schur)).
+La prueba usa que toda matriz es semejante a una triangular superior cuyas entradas fuera de la diagonal son tan pequeñas como se quiera, una consecuencia del teorema de Schur (Teorema [4.40](#teo-schur)).
 
 <div class="nb nb-formal nb-teorema" id="teo-rho">
 
-<span class="nb-title">Teorema 4.26</span> <span class="nb-name">(condición necesaria y suficiente)</span> <span class="nb-src">\[KC, Teo. 4.6.5, p. 215\]</span>
+<span class="nb-title">Teorema 4.26</span> <span class="nb-name">(condición necesaria y suficiente)</span>
 
 La iteración $x^{(k)}=Gx^{(k-1)}+c$ converge a $(I-G)^{-1}c$ para todo $x^{(0)}$ si y solo si $\rho(G)<1$.
 
@@ -523,7 +524,7 @@ La iteración $x^{(k)}=Gx^{(k-1)}+c$ converge a $(I-G)^{-1}c$ para todo $x^{(0)}
 
 </div>
 
-Para $Qx^{(k)}=(Q-A)x^{(k-1)}+b$, esto dice que el método converge para todo $x^{(0)}$ si y solo si $\rho(I-Q^{-1}A)<1$ \[KC, Cor. 4.6.1, p. 216\].
+Para $Qx^{(k)}=(Q-A)x^{(k-1)}+b$, esto dice que el método converge para todo $x^{(0)}$ si y solo si $\rho(I-Q^{-1}A)<1$.
 
 ## Descenso más rápido y gradiente conjugado
 
@@ -533,7 +534,7 @@ En esta sección $A$ es simétrica y definida positiva. Notación: $\langle x,y\
 
 <div class="nb nb-formal nb-lema">
 
-<span class="nb-title">Lema 4.27</span> <span class="nb-name">(forma cuadrática)</span> <span class="nb-src">\[KC, Lema 4.7.1, p. 232\]</span>
+<span class="nb-title">Lema 4.27</span> <span class="nb-name">(forma cuadrática)</span>
 
 Si $A$ es simétrica y definida positiva, resolver $Ax=b$ equivale a minimizar
 
@@ -574,11 +575,11 @@ $$
 \hat t=\frac{\langle v,\,b-Ax\rangle}{\langle v,Av\rangle}.
 $$
 
-Los métodos de esta sección son de la forma $x^{(k+1)}=x^{(k)}+t_kv^{(k)}$ con $t_k=\hat t$; solo cambia la elección de las direcciones $v^{(k)}$ \[KC, §4.7, pp. 233–234\].
+Los métodos de esta sección son de la forma $x^{(k+1)}=x^{(k)}+t_kv^{(k)}$ con $t_k=\hat t$; solo cambia la elección de las direcciones $v^{(k)}$.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.28</span> <span class="nb-name">(descenso más rápido)</span> <span class="nb-src">\[KC, §4.7, p. 234\]</span>
+<span class="nb-title">Definición 4.28</span> <span class="nb-name">(descenso más rápido)</span>
 
 Como $\nabla q(x)=2(Ax-b)$, la dirección de máximo descenso es la del residuo $r=b-Ax$. Dado $x^{(0)}$,
 
@@ -598,7 +599,7 @@ $$
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.30</span> <span class="nb-name">(sistema $A$-ortonormal)</span> <span class="nb-src">\[KC, §4.7, p. 235\]</span>
+<span class="nb-title">Definición 4.30</span> <span class="nb-name">(sistema $A$-ortonormal)</span>
 
 Los vectores $u^{(1)},\dots,u^{(n)}$ forman un sistema *$A$-ortonormal* si $\langle u^{(i)},Au^{(j)}\rangle=\delta_{ij}$; en forma matricial, $U^{T}AU=I$, con columnas $u^{(i)}$. Si solo $\langle u^{(i)},Au^{(j)}\rangle=0$ para $i\neq j$ y los $u^{(i)}$ son no nulos, el sistema es *$A$-ortogonal*.
 
@@ -606,7 +607,7 @@ Los vectores $u^{(1)},\dots,u^{(n)}$ forman un sistema *$A$-ortonormal* si $\lan
 
 <div class="nb nb-formal nb-teorema" id="teo-A-ortonormal">
 
-<span class="nb-title">Teorema 4.31</span> <span class="nb-name">(direcciones $A$-ortonormales)</span> <span class="nb-src">\[KC, Teo. 4.7.1, p. 235\]</span>
+<span class="nb-title">Teorema 4.31</span> <span class="nb-name">(direcciones $A$-ortonormales)</span>
 
 Sea $\{u^{(1)},\dots,u^{(n)}\}$ un sistema $A$-ortonormal y $x^{(0)}$ arbitrario. Si
 
@@ -652,7 +653,7 @@ $$
 t_i=\frac{\langle b-Ax^{(i-1)},v^{(i)}\rangle}{\langle v^{(i)},Av^{(i)}\rangle},
 $$
 
-que es justo el $\hat t$ de arriba \[KC, Teo. 4.7.2, p. 237\].
+que es justo el $\hat t$ de arriba.
 
 **Construir las direcciones: gradiente conjugado.** Se empieza en la dirección del descenso más rápido, $v^{(0)}=r^{(0)}$, y cada dirección nueva es el residuo corregido para que sea $A$-ortogonal a la anterior:
 
@@ -666,7 +667,7 @@ $$
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.32</span> <span class="nb-name">(gradiente conjugado)</span> <span class="nb-src">\[KC, §4.7, p. 238\]</span>
+<span class="nb-title">Definición 4.32</span> <span class="nb-name">(gradiente conjugado)</span>
 
 Dado $x^{(0)}$, sean $r^{(0)}=b-Ax^{(0)}$ y $v^{(0)}=r^{(0)}$. Para $k=0,1,\dots$
 
@@ -685,7 +686,7 @@ $$
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.33</span> <span class="nb-name">(gradiente conjugado)</span> <span class="nb-src">\[KC, Teo. 4.7.3, p. 238\]</span>
+<span class="nb-title">Teorema 4.33</span> <span class="nb-name">(gradiente conjugado)</span>
 
 En el algoritmo anterior, las direcciones $v^{(k)}$ son $A$-ortogonales y los residuos $r^{(k)}$ son ortogonales entre sí. En consecuencia (en aritmética exacta), $r^{(m)}=0$ para algún $m\le n$: el método termina en a lo más $n$ pasos.
 
@@ -693,7 +694,7 @@ En el algoritmo anterior, las direcciones $v^{(k)}$ son $A$-ortogonales y los re
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 4.34.</span> Las fórmulas del libro son las mismas que las de la construcción anterior, en forma más barata: $s_k=\beta_k$, y $t_k=\langle r^{(k)},v^{(k)}\rangle/\|v^{(k)}\|_A^2$ porque $\langle r^{(k)},v^{(k)}\rangle=\langle r^{(k)},r^{(k)}\rangle$. Cada paso cuesta un producto $Av^{(k)}$ y dos productos internos \[KC, p. 238\].
+<span class="nb-title">Observación 4.34.</span> Las fórmulas del libro son las mismas que las de la construcción anterior, en forma más barata: $s_k=\beta_k$, y $t_k=\langle r^{(k)},v^{(k)}\rangle/\|v^{(k)}\|_A^2$ porque $\langle r^{(k)},v^{(k)}\rangle=\langle r^{(k)},r^{(k)}\rangle$. Cada paso cuesta un producto $Av^{(k)}$ y dos productos internos.
 
 </div>
 
@@ -701,9 +702,9 @@ En el algoritmo anterior, las direcciones $v^{(k)}$ son $A$-ortogonales y los re
 
 <div class="nb-anchor" id="subsec-valores-propios"></div>
 
-$\lambda\in\mathbb{C}$ es *valor propio* de $A$ si $Ax=\lambda x$ para algún $x\neq0$ (un *vector propio*), es decir, si $\det(A-\lambda I)=0$. Calcular las raíces del polinomio característico no es buena idea numéricamente: las raíces pueden ser muy sensibles a los coeficientes (Wilkinson, Tema 2) \[KC, §5.0, p. 257\]. Los métodos que siguen trabajan directamente con $A$.
+$\lambda\in\mathbb{C}$ es *valor propio* de $A$ si $Ax=\lambda x$ para algún $x\neq0$ (un *vector propio*), es decir, si $\det(A-\lambda I)=0$. Calcular las raíces del polinomio característico no es buena idea numéricamente: las raíces pueden ser muy sensibles a los coeficientes (Wilkinson, Tema 2). Los métodos que siguen trabajan directamente con $A$.
 
-Matrices semejantes ($B=P^{-1}AP$) tienen los mismos valores propios, porque tienen el mismo polinomio característico \[KC, Teo. 5.2.1, p. 265\].
+Matrices semejantes ($B=P^{-1}AP$) tienen los mismos valores propios, porque tienen el mismo polinomio característico.
 
 **Método de potencias.** Hipótesis:
 
@@ -717,7 +718,7 @@ Matrices semejantes ($B=P^{-1}AP$) tienen los mismos valores propios, porque tie
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 4.35</span> <span class="nb-name">(método de potencias)</span> <span class="nb-src">\[KC, §5.1, pp. 257–259\]</span>
+<span class="nb-title">Definición 4.35</span> <span class="nb-name">(método de potencias)</span>
 
 Dado $x^{(0)}$ y una funcional lineal $\varphi$ (por ejemplo, una coordenada fija), se define
 
@@ -732,7 +733,7 @@ En la práctica se normaliza, $x^{(k+1)}=Ax^{(k)}/\|Ax^{(k)}\|_\infty$, para evi
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.36</span> <span class="nb-name">(método de potencias)</span> <span class="nb-src">\[KC, §5.1, p. 258\]</span>
+<span class="nb-title">Teorema 4.36</span> <span class="nb-name">(método de potencias)</span>
 
 Bajo (1) y (2), si $x^{(0)}$ tiene componente no nula en la dirección de $u^{(1)}$ y $\varphi(u^{(1)})\neq0$, entonces $r_k\to\lambda_1$, y la dirección de $x^{(k)}$ tiende a la de $u^{(1)}$.
 
@@ -768,7 +769,7 @@ $$
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 4.37.</span> El error se comporta como $|\lambda_2/\lambda_1|^k$: la convergencia es lineal, y lenta si $|\lambda_2|\approx|\lambda_1|$ \[KC, §5.1, Prob. 3, p. 262\]. Como es lineal, se puede acelerar con Aitken \[KC, Teo. 5.1.1, p. 260\].
+<span class="nb-title">Observación 4.37.</span> El error se comporta como $|\lambda_2/\lambda_1|^k$: la convergencia es lineal, y lenta si $|\lambda_2|\approx|\lambda_1|$. Como es lineal, se puede acelerar con Aitken.
 
 </div>
 
@@ -780,13 +781,13 @@ $$
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 4.39</span> <span class="nb-name">(valores propios de la inversa)</span> <span class="nb-src">\[KC, Teo. 5.1.2, p. 260\]</span>
+<span class="nb-title">Teorema 4.39</span> <span class="nb-name">(valores propios de la inversa)</span>
 
 Si $A$ es invertible y $\lambda$ es valor propio de $A$, entonces $\lambda^{-1}$ es valor propio de $A^{-1}$ (con el mismo vector propio).
 
 </div>
 
-Con esto y el desplazamiento $A-\mu I$ (valores propios $\lambda_j-\mu$) se obtienen las variantes \[KC, §5.1, pp. 261–262\]:
+Con esto y el desplazamiento $A-\mu I$ (valores propios $\lambda_j-\mu$) se obtienen las variantes:
 
 <div class="center">
 
@@ -805,7 +806,7 @@ En los métodos inversos no se calcula $A^{-1}$: se factoriza $A=LU$ (o $A-\mu I
 
 <div class="nb nb-formal nb-teorema" id="teo-schur">
 
-<span class="nb-title">Teorema 4.40</span> <span class="nb-name">(Schur)</span> <span class="nb-src">\[KC, Teo. 5.2.2, p. 266\]</span>
+<span class="nb-title">Teorema 4.40</span> <span class="nb-name">(Schur)</span>
 
 Toda matriz cuadrada es unitariamente semejante a una matriz triangular superior: existe $U$ unitaria ($U^{*}U=I$) tal que $UAU^{*}=T$ es triangular superior. La diagonal de $T$ son los valores propios de $A$.
 
@@ -819,7 +820,7 @@ Toda matriz cuadrada es unitariamente semejante a una matriz triangular superior
 
 <div class="nb nb-formal nb-corolario">
 
-<span class="nb-title">Corolario 4.41</span> <span class="nb-name">(matrices hermíticas)</span> <span class="nb-src">\[KC, Cor. 5.2.2, p. 267\]</span>
+<span class="nb-title">Corolario 4.41</span> <span class="nb-name">(matrices hermíticas)</span>
 
 Si $A=A^{*}$ (en el caso real, simétrica), $A$ es unitariamente semejante a una matriz diagonal, y sus valores propios son reales.
 
@@ -833,7 +834,7 @@ Si $A=A^{*}$ (en el caso real, simétrica), $A$ es unitariamente semejante a una
 
 <div class="nb nb-formal nb-teorema" id="teo-gershgorin">
 
-<span class="nb-title">Teorema 4.42</span> <span class="nb-name">(Gershgorin)</span> <span class="nb-src">\[KC, Teo. 5.2.3, p. 268\]</span>
+<span class="nb-title">Teorema 4.42</span> <span class="nb-name">(Gershgorin)</span>
 
 Los valores propios de $A\in\mathbb{C}^{n\times n}$ están en la unión de los discos
 
@@ -858,8 +859,8 @@ $$
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 4.43.</span> Si $A$ es diagonalmente dominante, ningún disco contiene a $0$, así que $0$ no es valor propio y $A$ es invertible. Es otra prueba de lo dicho en §[4.1](#subsec-lu) \[KC, §5.2, Prob. 38\].
+<span class="nb-title">Observación 4.43.</span> Si $A$ es diagonalmente dominante, ningún disco contiene a $0$, así que $0$ no es valor propio y $A$ es invertible. Es otra prueba de lo dicho en §[4.1](#subsec-lu).
 
 </div>
 
-Si $P^{-1}AP=\operatorname{diag}(\lambda_i)$, los valores propios de una perturbación $A+B$ están en los discos $|z-\lambda_i|\le\kappa_\infty(P)\|B\|_\infty$ \[KC, Teo. 5.2.4, p. 270\]: la sensibilidad de los valores propios la mide $\kappa(P)$, no $\kappa(A)$. Para matrices simétricas, $P$ puede ser unitaria y esa sensibilidad es pequeña. El método práctico para calcular todos los valores propios es el algoritmo QR de Francis \[KC, §5.5, p. 298\].
+Si $P^{-1}AP=\operatorname{diag}(\lambda_i)$, los valores propios de una perturbación $A+B$ están en los discos $|z-\lambda_i|\le\kappa_\infty(P)\|B\|_\infty$: la sensibilidad de los valores propios la mide $\kappa(P)$, no $\kappa(A)$. Para matrices simétricas, $P$ puede ser unitaria y esa sensibilidad es pequeña. El método práctico para calcular todos los valores propios es el algoritmo QR de Francis.

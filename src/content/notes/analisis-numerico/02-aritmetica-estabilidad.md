@@ -8,6 +8,7 @@ topics: ["Aritmética de punto flotante","Errores absoluto y relativo; cancelaci
 language: es
 semester: "2026-II"
 updated: 2026-10-02
+references: ["KC §1.3, 2.1–2.3, 4.4"]
 titleEn: "Machine arithmetic, stability and conditioning"
 topicsEn: ["Floating-point arithmetic", "Absolute and relative errors; cancellation", "Stability", "Conditioning"]
 draft: false
@@ -16,7 +17,7 @@ draft: false
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.1</span> <span class="nb-name">(forma normalizada)</span> <span class="nb-src">\[KC, §2.1, pp. 38–41\]</span>
+<span class="nb-title">Definición 2.1</span> <span class="nb-name">(forma normalizada)</span>
 
 En base $\beta$, todo real $x\neq0$ se escribe en *forma normalizada*
 
@@ -32,7 +33,7 @@ Si $m$ se sale del rango por arriba hay *overflow*; si se sale por abajo, *under
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.2</span> <span class="nb-name">(unidad de redondeo)</span> <span class="nb-src">\[KC, §2.1, p. 45\]</span>
+<span class="nb-title">Definición 2.2</span> <span class="nb-name">(unidad de redondeo)</span>
 
 Para una máquina de base $\beta$ con $n$ dígitos de mantisa, la *unidad de redondeo* es
 
@@ -51,7 +52,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-fl">
 
-<span class="nb-title">Teorema 2.4</span> <span class="nb-name">(error de representación)</span> <span class="nb-src">\[KC, §2.1, p. 45\]</span>
+<span class="nb-title">Teorema 2.4</span> <span class="nb-name">(error de representación)</span>
 
 Si $x\neq0$ está en el rango de la máquina, entonces
 
@@ -81,7 +82,7 @@ Como $x\ge\beta^m$, se tiene $\frac{|\mathrm{fl}(x)-x|}{x}\le\tfrac12\beta^{1-n}
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.5</span> <span class="nb-name">(modelo de las operaciones)</span> <span class="nb-src">\[KC, §2.1, p. 48\]</span>
+<span class="nb-title">Definición 2.5</span> <span class="nb-name">(modelo de las operaciones)</span>
 
 Si $x$ e $y$ son números de máquina y $\odot\in\{+,-,\times,\div\}$, suponemos que
 
@@ -97,7 +98,7 @@ Es lo que da el Teorema [2.4](#teo-fl) si la máquina calcula $x\odot y$ exacta
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.6</span> <span class="nb-name">(errores)</span> <span class="nb-src">\[KC, §2.2, p. 55\]</span>
+<span class="nb-title">Definición 2.6</span> <span class="nb-name">(errores)</span>
 
 Si $\hat x$ aproxima a $x$, el *error absoluto* es $|x-\hat x|$ y el *error relativo* es $\dfrac{|x-\hat x|}{|x|}$ (para $x\neq0$).
 
@@ -119,7 +120,7 @@ Cuando $x\approx y$, el factor $\frac{|x|+|y|}{|x-y|}$ es enorme: errores peque�
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 2.8</span> <span class="nb-name">(evitar la cancelación reescribiendo; \[KC, §2.2, p. 56\]).</span> Para $x$ pequeño, $y=\sqrt{x^2+1}-1$ resta dos números casi iguales. Con $x=10^{-3}$ y aritmética decimal de 5 dígitos: $\mathrm{fl}(x^2+1)=1.0000$, y se obtiene $y=0$, cuando el valor real es $\approx5\times10^{-7}$. Multiplicando por el conjugado,
+<span class="nb-title">Ejemplo 2.8</span> <span class="nb-name">(evitar la cancelación reescribiendo).</span> Para $x$ pequeño, $y=\sqrt{x^2+1}-1$ resta dos números casi iguales. Con $x=10^{-3}$ y aritmética decimal de 5 dígitos: $\mathrm{fl}(x^2+1)=1.0000$, y se obtiene $y=0$, cuando el valor real es $\approx5\times10^{-7}$. Multiplicando por el conjugado,
 
 $$
 y=\frac{x^2}{\sqrt{x^2+1}+1},
@@ -133,7 +134,7 @@ que no tiene resta y con la misma aritmética da $5.0000\times10^{-7}$.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.9</span> <span class="nb-name">(proceso inestable)</span> <span class="nb-src">\[KC, §2.3, p. 64\]</span>
+<span class="nb-title">Definición 2.9</span> <span class="nb-name">(proceso inestable)</span>
 
 Un proceso numérico es *inestable* si pequeños errores cometidos en una etapa se amplifican en las etapas siguientes y degradan seriamente la exactitud del resultado final. La estabilidad se juzga con errores *relativos*.
 
@@ -143,7 +144,7 @@ Muchos algoritmos generan sucesiones por recurrencias lineales. Para entender cu
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.10</span> <span class="nb-name">(ecuación en diferencias lineal)</span> <span class="nb-src">\[KC, §1.3, pp. 28–29\]</span>
+<span class="nb-title">Definición 2.10</span> <span class="nb-name">(ecuación en diferencias lineal)</span>
 
 Una *ecuación en diferencias lineal homogénea* de orden $m$ con coeficientes constantes es
 
@@ -157,7 +158,7 @@ con $c_m\neq0$. Su *polinomio característico* es $p(\lambda)=\sum_{i=0}^{m}c_i\
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 2.11</span> <span class="nb-name">(raíces simples)</span> <span class="nb-src">\[KC, Teo. 1.3.1, p. 31\]</span>
+<span class="nb-title">Teorema 2.11</span> <span class="nb-name">(raíces simples)</span>
 
 Si $\lambda$ es raíz de $p$, entonces $x_n=\lambda^n$ es solución de $p(E)x=0$. Si todas las raíces $\lambda_1,\dots,\lambda_m$ de $p$ son simples y no nulas, toda solución es de la forma
 
@@ -177,7 +178,7 @@ donde los $a_k$ quedan determinados por $x_1,\dots,x_m$.
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 2.12</span> <span class="nb-name">(raíces múltiples)</span> <span class="nb-src">\[KC, Teo. 1.3.2, p. 32\]</span>
+<span class="nb-title">Teorema 2.12</span> <span class="nb-name">(raíces múltiples)</span>
 
 Sea $p(0)\neq0$. Cada raíz $\lambda$ de $p$ con multiplicidad $k$ aporta las $k$ soluciones
 
@@ -191,7 +192,7 @@ es decir, $\lambda^n$, $n\lambda^{n-1}$, $n(n-1)\lambda^{n-2}$, … Las solucion
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 2.13</span> <span class="nb-name">(una recurrencia inestable; \[KC, §2.3, pp. 64–65\]).</span> Sea $x_0=1$, $x_1=\frac13$, $x_{n+1}=\frac{13}{3}x_n-\frac43x_{n-1}$. Por inducción, $x_n=(\frac13)^n$. En aritmética de 32 bits se obtiene:
+<span class="nb-title">Ejemplo 2.13</span> <span class="nb-name">(una recurrencia inestable).</span> Sea $x_0=1$, $x_1=\frac13$, $x_{n+1}=\frac{13}{3}x_n-\frac43x_{n-1}$. Por inducción, $x_n=(\frac13)^n$. En aritmética de 32 bits se obtiene:
 
 <div class="center">
 
@@ -260,7 +261,7 @@ $$
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 2.16</span> <span class="nb-name">(número de condición)</span> <span class="nb-src">\[KC, §2.3, p. 67\]</span>
+<span class="nb-title">Definición 2.16</span> <span class="nb-name">(número de condición)</span>
 
 El *número de condición* de evaluar $f$ en $x$ es
 
@@ -274,7 +275,7 @@ Si $\kappa_f(x)$ es grande, el problema está mal condicionado en $x$.
 
 <div class="nb nb-plain nb-ejemplo">
 
-<span class="nb-title">Ejemplo 2.17</span> <span class="nb-name">($\arcsin$ cerca de $1$; \[KC, §2.3, p. 67\]).</span> Para $f(x)=\arcsin x$, $f'(x)=1/\sqrt{1-x^2}$, así que
+<span class="nb-title">Ejemplo 2.17</span> <span class="nb-name">($\arcsin$ cerca de $1$).</span> Para $f(x)=\arcsin x$, $f'(x)=1/\sqrt{1-x^2}$, así que
 
 $$
 \kappa_f(x)=\frac{|x|}{\sqrt{1-x^2}\,|\arcsin x|}
@@ -295,14 +296,14 @@ que tiende a $\infty$: cerca de $x=1$, un error relativo pequeño en $x$ puede d
 
 <span class="nb-title">Observación 2.19.</span> Otros resultados del capítulo que no desarrollamos:
 
-- Al sumar $n+1$ números positivos, el error relativo es a lo sumo $(1+\varepsilon)^n-1\approx n\varepsilon$ \[KC, Teo. 2.1.1, p. 49\].
+- Al sumar $n+1$ números positivos, el error relativo es a lo sumo $(1+\varepsilon)^n-1\approx n\varepsilon$.
 
-- Teorema de pérdida de precisión en la resta \[KC, Teo. 2.2.1, p. 57\].
+- Teorema de pérdida de precisión en la resta.
 
-- Sensibilidad de una raíz simple y el polinomio de Wilkinson \[KC, §2.3, pp. 67–68\].
+- Sensibilidad de una raíz simple y el polinomio de Wilkinson.
 
-- Número de condición de una matriz, $\kappa(A)=\|A\|\,\|A^{-1}\|$ \[KC, §2.3, p. 68; §4.4\].
+- Número de condición de una matriz, $\kappa(A)=\|A\|\,\|A^{-1}\|$.
 
-- Ecuaciones en diferencias estables (todas sus soluciones acotadas), concepto distinto de la estabilidad numérica \[KC, Teo. 1.3.3, p. 33\].
+- Ecuaciones en diferencias estables (todas sus soluciones acotadas), concepto distinto de la estabilidad numérica.
 
 </div>

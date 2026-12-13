@@ -8,6 +8,7 @@ topics: ["Diferenciación numérica","Integración por interpolación: Newton–
 language: es
 semester: "2026-II"
 updated: 2026-12-09
+references: ["KC §6.8, 7.1–7.4, 7.7"]
 titleEn: "Numerical differentiation and integration"
 topicsEn: ["Numerical differentiation", "Integration by interpolation: Newton–Cotes", "Gaussian quadrature", "Romberg integration (summary)"]
 draft: false
@@ -36,7 +37,7 @@ La derivada es un límite, $f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}$; la idea m�
 
 <div class="nb nb-formal nb-proposicion" id="prop-dif-finitas">
 
-<span class="nb-title">Proposición 6.1</span> <span class="nb-name">(diferencias finitas)</span> <span class="nb-src">\[KC, §7.1, pp. 466–469\]</span>
+<span class="nb-title">Proposición 6.1</span> <span class="nb-name">(diferencias finitas)</span>
 
 Con $\xi$ entre los puntos usados:
 
@@ -71,7 +72,7 @@ $$
 
 <div class="nb nb-plain nb-observacion">
 
-<span class="nb-title">Observación 6.2.</span> Redondeo: si cada $f(x\pm h)$ tiene error $\le\varepsilon$, el error total de la central es $\le\frac{\varepsilon}{h}+\frac{M h^2}{6}$ ($M=\max|f'''|$). Al dividir por $h$ pequeño se amplifica el redondeo: achicar $h$ por debajo de $h\approx(3\varepsilon/M)^{1/3}$ *empeora* el resultado \[KC, Ej. 7.1.2, p. 469\].
+<span class="nb-title">Observación 6.2.</span> Redondeo: si cada $f(x\pm h)$ tiene error $\le\varepsilon$, el error total de la central es $\le\frac{\varepsilon}{h}+\frac{M h^2}{6}$ ($M=\max|f'''|$). Al dividir por $h$ pequeño se amplifica el redondeo: achicar $h$ por debajo de $h\approx(3\varepsilon/M)^{1/3}$ *empeora* el resultado.
 
 </div>
 
@@ -79,7 +80,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-deriv-interp">
 
-<span class="nb-title">Teorema 6.3</span> <span class="nb-name">(derivada en un nodo)</span> <span class="nb-src">\[KC, §7.1, ec. (11), p. 470\]</span>
+<span class="nb-title">Teorema 6.3</span> <span class="nb-name">(derivada en un nodo)</span>
 
 Si $x_0,\dots,x_n$ son distintos y $\ell_i$ las cardinales de Lagrange, en cada nodo $x_\alpha$:
 
@@ -96,7 +97,7 @@ $$
 
 </div>
 
-Con nodos equiespaciados reproduce las fórmulas de Taylor (p. ej. $n=2$, $\alpha=1$ da la central) \[KC, Ej. 7.1.3–4, pp. 470–471\]; su valor está en los nodos *no* equiespaciados.
+Con nodos equiespaciados reproduce las fórmulas de Taylor (p. ej. $n=2$, $\alpha=1$ da la central); su valor está en los nodos *no* equiespaciados.
 
 **Extrapolación de Richardson.** Idea: *si conozco la forma del error, puedo cancelarlo*. Si una fórmula calculable $\varphi(h)$ aproxima a $L$ con
 
@@ -116,7 +117,7 @@ La diferencia central cumple [(1)](#eq-richardson) (en su error solo hay potenci
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 6.4</span> <span class="nb-name">(tabla de Richardson)</span> <span class="nb-src">\[KC, §7.1, ec. (19), p. 474\]</span>
+<span class="nb-title">Definición 6.4</span> <span class="nb-name">(tabla de Richardson)</span>
 
 $D(n,0)=\varphi(h/2^n)$ y, para $1\le k\le n$,
 
@@ -130,7 +131,7 @@ Cada entrada usa la de su izquierda y la de arriba a la izquierda.
 
 <div class="nb nb-formal nb-teorema" id="teo-richardson">
 
-<span class="nb-title">Teorema 6.5</span> <span class="nb-name">(Richardson)</span> <span class="nb-src">\[KC, Teo. 7.1.1, p. 475\]</span>
+<span class="nb-title">Teorema 6.5</span> <span class="nb-name">(Richardson)</span>
 
 Si $\varphi$ cumple [(1)](#eq-richardson), la columna $k$ cumple $D(n,k)=L+O\bigl((h/2^n)^{2k+2}\bigr)$: cada columna gana dos órdenes.
 
@@ -168,7 +169,7 @@ Toda fórmula de cuadratura es entonces una *suma pesada de valores de $f$*; los
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 6.7</span> <span class="nb-name">(fórmula de cuadratura)</span> <span class="nb-src">\[KC, §7.2, pp. 480, 484\]</span>
+<span class="nb-title">Definición 6.7</span> <span class="nb-name">(fórmula de cuadratura)</span>
 
 Una fórmula $\int_a^bf(x)w(x)\,dx\approx\sum_{i=0}^nA_if(x_i)$ (con peso $w>0$; usualmente $w\equiv1$) es *interpolatoria* si $A_i=\int_a^b\ell_iw$, y de *Newton–Cotes* si además $w\equiv1$ y los nodos son equiespaciados. Es *cerrada* si usa los extremos ($x_0=a$, $x_n=b$) y *abierta* si no.
 
@@ -186,7 +187,7 @@ El *grado de precisión* (o de exactitud) de una fórmula es el mayor $m$ tal qu
 
 <div class="nb nb-formal nb-proposicion" id="prop-coef-indet">
 
-<span class="nb-title">Proposición 6.9</span> <span class="nb-name">(coeficientes indeterminados)</span> <span class="nb-src">\[KC, §7.2, pp. 482–483\]</span>
+<span class="nb-title">Proposición 6.9</span> <span class="nb-name">(coeficientes indeterminados)</span>
 
 Con nodos fijos distintos, la fórmula es exacta en $\Pi_n$ $\iff$ es interpolatoria.
 
@@ -209,7 +210,7 @@ que es Simpson. Conviene trabajar en un intervalo cómodo ($[0,1]$ o $[-1,1]$) y
 
 <div class="nb nb-formal nb-teorema" id="teo-trapecio">
 
-<span class="nb-title">Teorema 6.10</span> <span class="nb-name">(trapecio)</span> <span class="nb-src">\[KC, §7.2, p. 481\]</span>
+<span class="nb-title">Teorema 6.10</span> <span class="nb-name">(trapecio)</span>
 
 Si $f\in C^2[a,b]$, $\displaystyle\int_a^bf=\frac{b-a}{2}\bigl[f(a)+f(b)\bigr]
     -\frac{(b-a)^3}{12}f''(\xi)$.Grado de precisión $1$.
@@ -233,7 +234,7 @@ El signo dice algo: si $f''>0$ (convexa), la recta queda por encima y el trapeci
 
 <div class="nb nb-formal nb-teorema" id="teo-simpson">
 
-<span class="nb-title">Teorema 6.11</span> <span class="nb-name">(Simpson $\frac13$)</span> <span class="nb-src">\[KC, §7.2, pp. 483–484\]</span>
+<span class="nb-title">Teorema 6.11</span> <span class="nb-name">(Simpson $\frac13$)</span>
 
 Si $f\in C^4[a,b]$ y $h=\frac{b-a}{2}$, $\displaystyle\int_a^bf=\frac{h}{3}\Bigl[f(a)+4f\bigl(\tfrac{a+b}{2}\bigr)+f(b)\Bigr]
     -\frac{h^5}{90}f^{(4)}(\xi)$.
@@ -268,7 +269,7 @@ Con 4 nodos sale Simpson $\frac38$, $\frac{3h}{8}[f_0+3f_1+3f_2+f_3]$, y con 5 l
 
 <div class="nb nb-formal nb-corolario" id="cor-compuestas">
 
-<span class="nb-title">Corolario 6.12</span> <span class="nb-name">(reglas compuestas)</span> <span class="nb-src">\[KC, §7.2, pp. 481–484\]</span>
+<span class="nb-title">Corolario 6.12</span> <span class="nb-name">(reglas compuestas)</span>
 
 $$
 \begin{aligned}\int_a^bf&=\frac h2\Bigl[f(x_0)+2\sum_{i=1}^{n-1}f(x_i)+f(x_n)\Bigr]
@@ -314,7 +315,7 @@ $$
 \int_a^bf(x)\,dx\approx\frac{b-a}{2}\sum_iA_i\,f\Bigl(\frac{b-a}{2}t_i+\frac{a+b}{2}\Bigr),
 $$
 
-también exacta en $\Pi_m$ (un polinomio compuesto con una función afín sigue teniendo el mismo grado) \[KC, §7.2, ec. (9), p. 486\]. El factor $\frac{b-a}{2}$ es el $dx=\frac{b-a}{2}dt$.
+también exacta en $\Pi_m$ (un polinomio compuesto con una función afín sigue teniendo el mismo grado). El factor $\frac{b-a}{2}$ es el $dx=\frac{b-a}{2}dt$.
 
 **Otros casos (notas del profesor).** Integrales dobles: aplicar una regla en $x$ dentro de otra en $y$. Impropias $\int_b^\infty f$: con $x=1/t$ queda $\int_0^{1/b}t^{-2}f(1/t)\,dt$, finita.
 
@@ -349,7 +350,7 @@ El sistema es *no lineal* (los nodos son incógnitas). Sale $A_0=A_1=1$, $x_{0,1
 
 <div class="nb nb-formal nb-teorema" id="teo-gauss">
 
-<span class="nb-title">Teorema 6.13</span> <span class="nb-name">(cuadratura gaussiana)</span> <span class="nb-src">\[KC, Teo. 7.3.1, p. 493\]</span>
+<span class="nb-title">Teorema 6.13</span> <span class="nb-name">(cuadratura gaussiana)</span>
 
 Sea $q\in\Pi_{n+1}$ no nulo y *$w$-ortogonal a $\Pi_n$*: $\int_a^bq\,p\,w=0$ para todo $p\in\Pi_n$. Si $x_0,\dots,x_n$ son los ceros de $q$ y $A_i=\int_a^b\ell_iw$, entonces
 
@@ -380,7 +381,7 @@ $$
 
 <div class="nb nb-formal nb-teorema" id="teo-cambios-signo">
 
-<span class="nb-title">Teorema 6.14</span> <span class="nb-name">(los nodos están bien puestos)</span> <span class="nb-src">\[KC, Teo. 7.3.2, p. 494\]</span>
+<span class="nb-title">Teorema 6.14</span> <span class="nb-name">(los nodos están bien puestos)</span>
 
 Si $f\in C[a,b]$, $f\not\equiv0$, es $w$-ortogonal a $\Pi_n$, entonces $f$ cambia de signo al menos $n+1$ veces en $(a,b)$. En particular, *los ceros de $q$ son reales, simples y están en $(a,b)$*.
 
@@ -394,7 +395,7 @@ Si $f\in C[a,b]$, $f\not\equiv0$, es $w$-ortogonal a $\Pi_n$, entonces $f$ cambi
 
 Esto garantiza que la fórmula tiene sentido: nunca hay que evaluar $f$ fuera de $[a,b]$ ni en nodos complejos.
 
-**Cómo hallar $q$.** Con $\langle f,g\rangle=\int_a^bfgw$, los mónicos ortogonales salen de la recurrencia de tres términos \[KC, Teo. 6.8.5, p. 400\]:
+**Cómo hallar $q$.** Con $\langle f,g\rangle=\int_a^bfgw$, los mónicos ortogonales salen de la recurrencia de tres términos:
 
 $$
 q_0=1,\quad q_1=x-a_1,\quad q_n=(x-a_n)q_{n-1}-b_nq_{n-2},
@@ -426,7 +427,7 @@ Con dos evaluaciones se logra el grado de Simpson (tres evaluaciones). (Ojo: en 
 
 <div class="nb nb-formal nb-lema" id="lem-gauss-pos">
 
-<span class="nb-title">Lema 6.16</span> <span class="nb-name">(pesos positivos)</span> <span class="nb-src">\[KC, Lema 7.3.1, p. 496\]</span>
+<span class="nb-title">Lema 6.16</span> <span class="nb-name">(pesos positivos)</span>
 
 $A_i>0$ y $\sum_iA_i=\int_a^bw$.
 
@@ -442,7 +443,7 @@ La suma de los pesos es una *verificación rápida* de cualquier cuenta: siempre
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 6.17</span> <span class="nb-name">(convergencia)</span> <span class="nb-src">\[KC, Teo. 7.3.3, p. 497\]</span>
+<span class="nb-title">Teorema 6.17</span> <span class="nb-name">(convergencia)</span>
 
 Si $f\in C[a,b]$, la fórmula gaussiana con $n+1$ nodos converge a $\int_a^bfw$ cuando $n\to\infty$.
 
@@ -458,7 +459,7 @@ Si $f\in C[a,b]$, la fórmula gaussiana con $n+1$ nodos converge a $\int_a^bfw$ 
 
 <div class="nb nb-formal nb-teorema" id="teo-gauss-error">
 
-<span class="nb-title">Teorema 6.18</span> <span class="nb-name">(error de Gauss)</span> <span class="nb-src">\[KC, Teo. 7.3.4, p. 497\]</span>
+<span class="nb-title">Teorema 6.18</span> <span class="nb-name">(error de Gauss)</span>
 
 Con $n$ nodos $x_0,\dots,x_{n-1}$, $q=\prod_{i}(x-x_i)$ y $f\in C^{2n}[a,b]$:
 
@@ -498,11 +499,11 @@ Si la fórmula tiene restricciones (p. ej. todos los pesos iguales), ya no es
 
 <div class="nb-anchor" id="subsec-romberg"></div>
 
-Es Richardson (Teorema [6.5](#teo-richardson)) aplicado al trapecio compuesto. Funciona porque, por Euler–Maclaurin, el error del trapecio solo tiene potencias pares de $h$: es la forma [(1)](#eq-richardson) \[KC, Teo. 7.7.2, p. 522\].
+Es Richardson (Teorema [6.5](#teo-richardson)) aplicado al trapecio compuesto. Funciona porque, por Euler–Maclaurin, el error del trapecio solo tiene potencias pares de $h$: es la forma [(1)](#eq-richardson).
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 6.19</span> <span class="nb-name">(tabla de Romberg)</span> <span class="nb-src">\[KC, §7.4, pp. 503–504\]</span>
+<span class="nb-title">Definición 6.19</span> <span class="nb-name">(tabla de Romberg)</span>
 
 Con $h_n=\frac{b-a}{2^n}$: $R(0,0)=\frac{b-a}{2}[f(a)+f(b)]$,
 
@@ -513,4 +514,4 @@ $$
 
 </div>
 
-Lo esencial: $R(n,0)$ reutiliza los nodos viejos (solo evalúa los impares); $R(n,1)$ es Simpson compuesto; la columna $m$ tiene error $O(h_n^{2m+2})$; y si $f\in C[a,b]$ toda columna converge a $\int_a^bf$ \[KC, Teo. 7.4.1, p. 505\].
+Lo esencial: $R(n,0)$ reutiliza los nodos viejos (solo evalúa los impares); $R(n,1)$ es Simpson compuesto; la columna $m$ tiene error $O(h_n^{2m+2})$; y si $f\in C[a,b]$ toda columna converge a $\int_a^bf$.

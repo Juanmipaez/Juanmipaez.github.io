@@ -1,6 +1,6 @@
 // Small helpers so every page sorts, counts and translates content the same way.
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { href, type Lang } from '../i18n';
+import { href, useT, type Lang } from '../i18n';
 
 const statusRank = { building: 0, done: 1, archived: 2 } as const;
 
@@ -83,6 +83,21 @@ export function noteText(note: CollectionEntry<'notes'>, lang: Lang) {
   return lang === 'en'
     ? { title: d.titleEn ?? d.title, topics: d.topicsEn ?? d.topics, part: d.partEn ?? d.part, summary: d.summaryEn ?? d.summary }
     : { title: d.titleEs ?? d.title, topics: d.topicsEs ?? d.topics, part: d.partEs ?? d.part, summary: d.summaryEs ?? d.summary };
+}
+
+/**
+ * A subject's book, split for display: "D. Kincaid y W. Cheney" / title / "3.ª ed., AMS, 2002".
+ * The title is returned apart so the page can set it in italics.
+ */
+export function bookText(book: CollectionEntry<'subjects'>['data']['references'][number], lang: Lang) {
+  const t = useT(lang);
+  const { authors, title, edition, publisher, year } = book;
+  const names = authors.length > 1 ? `${authors.slice(0, -1).join(', ')} ${t('library.and')} ${authors.at(-1)}` : authors.join('');
+  // ordinal: "3.ª" in Spanish, "3rd" in English
+  const nth = (n: number) =>
+    lang === 'es' ? `${n}.ª` : `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+  const rest = [edition && `${nth(edition)} ${t('library.edition')}`, publisher, year].filter(Boolean).join(', ');
+  return { authors: names, title, rest };
 }
 
 /** "02" for topic 2: the number shown before a topic's title. */

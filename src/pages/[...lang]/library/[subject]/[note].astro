@@ -26,7 +26,7 @@ export async function getStaticPaths() {
 const { note, subject } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
-const { tex, semester, language, updated } = note.data;
+const { tex, semester, language, updated, references } = note.data;
 const pdf = note.data.pdf ?? subject.data.pdf;
 const { title, topics, part } = noteText(note, lang);
 const subjectTitle = subjectText(subject, lang).title;
@@ -52,20 +52,27 @@ const noteHref = (n: typeof note) => href(lang, `/library/${subject.id}/${noteSl
       {pdf && <a href={pdf} download>{note.data.pdf ? 'pdf ↓' : t('library.fullPdf')}</a>}
       {tex && <a href={tex} target="_blank" rel="noopener noreferrer">{t('library.source')}</a>}
     </div>
+    {references.length > 0 && (
+      <div class="facts">
+        <span>{t('library.basedOn')}: <a href={href(lang, `/library/${subject.id}#references`)}>{references.join('; ')}</a></span>
+      </div>
+    )}
     {topics.length > 0 && <div class="facts">{topics.map((tp) => <span>#{tp}</span>)}</div>}
     {language !== lang && <p class="page-note">{t('library.inLang')}</p>}
   </header>
 
-  {toc.length > 1 && (
-    <nav class="note-toc" aria-label={t('library.contents')}>
-      <p class="note-toc-title">{t('library.contents')}</p>
-      <ol>
-        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-      </ol>
-    </nav>
-  )}
+  <div class="note-layout">
+    {toc.length > 1 && (
+      <nav class="note-toc" aria-label={t('library.contents')}>
+        <p class="note-toc-title">{t('library.contents')}</p>
+        <ol>
+          {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ol>
+      </nav>
+    )}
 
-  <article class="prose note-body" lang={language} set:html={html} />
+    <article class="prose note-body" lang={language} set:html={html} />
+  </div>
 
   <nav class="note-pager" aria-label={t('library.topicsTitle')}>
     {prev ? (

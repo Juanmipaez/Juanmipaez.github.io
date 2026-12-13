@@ -92,6 +92,10 @@ const es = {
   'library.prev': 'anterior',
   'library.next': 'siguiente',
   'library.backToSubject': 'todos los temas',
+  'library.references': 'referencias',
+  'library.basedOn': 'basado en',
+  'library.and': 'y',
+  'library.edition': 'ed.',
 
   // about
   'about.title': 'Sobre mí',
@@ -203,6 +207,10 @@ const en: Record<Keys, string> = {
   'library.prev': 'previous',
   'library.next': 'next',
   'library.backToSubject': 'all topics',
+  'library.references': 'references',
+  'library.basedOn': 'based on',
+  'library.and': 'and',
+  'library.edition': 'ed.',
 
   'about.title': 'About',
   'about.intro': "I'm",

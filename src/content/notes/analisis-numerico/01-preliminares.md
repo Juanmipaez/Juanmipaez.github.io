@@ -8,6 +8,7 @@ topics: ["Teorema de Taylor","Orden de convergencia y notación O, o"]
 language: es
 semester: "2026-II"
 updated: 2026-10-02
+references: ["KC §1.1–1.3"]
 titleEn: "Mathematical preliminaries"
 topicsEn: ["Taylor's theorem", "Order of convergence and O, o notation"]
 draft: false
@@ -18,7 +19,7 @@ Denotamos por $C^n[a,b]$ el conjunto de funciones $f$ tales que $f^{(n)}$ existe
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 1.1</span> <span class="nb-name">(Rolle)</span> <span class="nb-src">\[KC, Teo. 1.1.4, p. 9\]</span>
+<span class="nb-title">Teorema 1.1</span> <span class="nb-name">(Rolle)</span>
 
 Si $f$ es continua en $[a,b]$, $f'$ existe en $(a,b)$ y $f(a)=f(b)$, entonces $f'(\xi)=0$ para algún $\xi\in(a,b)$.
 
@@ -26,7 +27,7 @@ Si $f$ es continua en $[a,b]$, $f'$ existe en $(a,b)$ y $f(a)=f(b)$, entonces $f
 
 <div class="nb nb-formal nb-teorema" id="teo-taylor">
 
-<span class="nb-title">Teorema 1.2</span> <span class="nb-name">(Taylor con resto de Lagrange)</span> <span class="nb-src">\[KC, Teo. 1.1.2, p. 6\]</span>
+<span class="nb-title">Teorema 1.2</span> <span class="nb-name">(Taylor con resto de Lagrange)</span>
 
 Si $f\in C^n[a,b]$ y $f^{(n+1)}$ existe en $(a,b)$, entonces para cualesquiera $c,x\in[a,b]$
 
@@ -68,7 +69,7 @@ Rolle se puede aplicar a cada $g^{(k)}$, $k\le n$, porque $g^{(n)}$ es continua 
 
 <div class="nb nb-formal nb-corolario">
 
-<span class="nb-title">Corolario 1.3</span> <span class="nb-name">(forma en $h$)</span> <span class="nb-src">\[KC, Teo. 1.1.6, p. 10\]</span>
+<span class="nb-title">Corolario 1.3</span> <span class="nb-name">(forma en $h$)</span>
 
 Si $f\in C^{n+1}[a,b]$ y $x,\,x+h\in[a,b]$, entonces
 
@@ -83,7 +84,7 @@ con $\xi$ entre $x$ y $x+h$. En particular, el error es $O(h^{n+1})$ cuando $h\t
 
 <div class="nb nb-formal nb-corolario">
 
-<span class="nb-title">Corolario 1.4</span> <span class="nb-name">(Teorema del valor medio)</span> <span class="nb-src">\[KC, Teo. 1.1.3, p. 9\]</span>
+<span class="nb-title">Corolario 1.4</span> <span class="nb-name">(Teorema del valor medio)</span>
 
 Si $f\in C[a,b]$ y $f'$ existe en $(a,b)$, entonces para $x,c\in[a,b]$
 
@@ -99,7 +100,7 @@ Es el caso $n=0$ del Teorema [1.2](#teo-taylor).
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 1.5</span> <span class="nb-name">(Taylor con resto integral)</span> <span class="nb-src">\[KC, Teo. 1.1.5, p. 9\]</span>
+<span class="nb-title">Teorema 1.5</span> <span class="nb-name">(Taylor con resto integral)</span>
 
 Si $f\in C^{n+1}[a,b]$, entonces para cualesquiera $c,x\in[a,b]$
 
@@ -115,7 +116,7 @@ Se prueba integrando $R_n$ por partes repetidamente. Aplicando a $R_n$ el Teorem
 
 <div class="nb nb-formal nb-teorema">
 
-<span class="nb-title">Teorema 1.6</span> <span class="nb-name">(Taylor en dos variables)</span> <span class="nb-src">\[KC, Teo. 1.1.7, p. 11\]</span>
+<span class="nb-title">Teorema 1.6</span> <span class="nb-name">(Taylor en dos variables)</span>
 
 Si $f\in C^{n+1}\big([a,b]\times[c,d]\big)$ y $(x,y)$, $(x+h,y+k)$ están en el rectángulo, entonces
 
@@ -142,7 +143,7 @@ La potencia del operador se desarrolla con el binomio, p. ej. $\big(h\partial_
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 1.7</span> <span class="nb-name">(Orden de convergencia)</span> <span class="nb-src">\[KC, §1.2, p. 17\]</span>
+<span class="nb-title">Definición 1.7</span> <span class="nb-name">(Orden de convergencia)</span>
 
 Sea $(x_n)$ una sucesión con $x_n\to x^*$. Decimos que la convergencia es (al menos)
 
@@ -182,7 +183,7 @@ y como $0\le\frac{x_n-\sqrt2}{2x_n}<\frac12$, también $|x_{n+1}-\sqrt2|\le\frac
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 1.10</span> <span class="nb-name">($O$ y $o$ para sucesiones)</span> <span class="nb-src">\[KC, §1.2, pp. 17–18\]</span>
+<span class="nb-title">Definición 1.10</span> <span class="nb-name">($O$ y $o$ para sucesiones)</span>
 
 Sean $(x_n)$ y $(\alpha_n)$ dos sucesiones.
 
@@ -208,7 +209,7 @@ Si $x_n\to0$ y $\alpha_n\to0$: $x_n=O(\alpha_n)$ dice que $x_n\to0$ *al menos ta
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 1.12</span> <span class="nb-name">($O$ y $o$ para funciones)</span> <span class="nb-src">\[KC, §1.2, p. 19\]</span>
+<span class="nb-title">Definición 1.12</span> <span class="nb-name">($O$ y $o$ para funciones)</span>
 
 Sea $x^*\in\mathbb{R}\cup\{\infty\}$.
 
@@ -241,7 +242,7 @@ Como el coeficiente de $x^4$ es cero, se gana un orden: se obtiene $O(x^5)$ y no
 
 <div class="nb nb-formal nb-teorema" id="teo-vm-integrales">
 
-<span class="nb-title">Teorema 1.15</span> <span class="nb-name">(Valor medio para integrales)</span> <span class="nb-src">\[KC, Teo. 1.2.1, p. 19\]</span>
+<span class="nb-title">Teorema 1.15</span> <span class="nb-name">(Valor medio para integrales)</span>
 
 Sean $u$ y $v$ continuas en $[a,b]$ con $v\ge0$. Entonces existe $\xi\in[a,b]$ tal que
 
@@ -273,8 +274,8 @@ Si $I=0$, entonces $v\equiv0$ (es continua y no negativa) y cualquier $\xi$ sirv
 
 <span class="nb-title">Observación 1.16.</span> Otros resultados del capítulo que no desarrollamos:
 
-- Teorema de la función implícita \[KC, Teo. 1.2.2, p. 23\].
+- Teorema de la función implícita.
 
-- Ecuaciones en diferencias lineales y su estabilidad \[KC, §1.3, p. 28\].
+- Ecuaciones en diferencias lineales y su estabilidad.
 
 </div>

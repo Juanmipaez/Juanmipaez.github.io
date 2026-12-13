@@ -8,6 +8,7 @@ topics: ["Existencia y unicidad","Métodos basados en la serie de Taylor","Méto
 language: es
 semester: "2026-II"
 updated: 2026-12-09
+references: ["KC §8.1–8.6"]
 titleEn: "Numerical methods for ordinary differential equations"
 topicsEn: ["Existence and uniqueness", "Taylor series methods", "One-step methods: measuring quality", "Methods from integrating the equation", "Runge–Kutta methods", "Multistep methods", "Convergence and stability of multistep methods", "Boundary value problems"]
 draft: false
@@ -38,7 +39,7 @@ Antes de aproximar una solución hay que saber que existe y que es *una sola*: s
 
 <div class="nb nb-formal nb-teorema" id="teo-existencia-local">
 
-<span class="nb-title">Teorema 7.1</span> <span class="nb-name">(existencia y unicidad local)</span> <span class="nb-src">\[KC, Teos. 8.1.1–8.1.2, pp. 525–526\]</span>
+<span class="nb-title">Teorema 7.1</span> <span class="nb-name">(existencia y unicidad local)</span>
 
 Sea $R=\{|x-x_0|\le\alpha,\ |y-y_0|\le\beta\}$ y $M=\max_R|f|$.
 
@@ -58,7 +59,7 @@ El $\min\{\alpha,\beta/M\}$ asegura que la solución (pendiente $\le M$) no se s
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 7.3</span> <span class="nb-name">(Lipschitz en $y$)</span> <span class="nb-src">\[KC, §8.1, p. 526\]</span>
+<span class="nb-title">Definición 7.3</span> <span class="nb-name">(Lipschitz en $y$)</span>
 
 $|f(x,y_1)-f(x,y_2)|\le L|y_1-y_2|$ para $x\in[a,b]$ y todos los $y_1,y_2$. Basta que $|f_y|\le L$ (valor medio).
 
@@ -68,7 +69,7 @@ $|f(x,y_1)-f(x,y_2)|\le L|y_1-y_2|$ para $x\in[a,b]$ y todos los $y_1,y_2$. Bast
 
 <div class="nb nb-formal nb-teorema" id="teo-picard">
 
-<span class="nb-title">Teorema 7.4</span> <span class="nb-name">(existencia y unicidad global)</span> <span class="nb-src">\[KC, Teo. 8.1.3, p. 526\]</span>
+<span class="nb-title">Teorema 7.4</span> <span class="nb-name">(existencia y unicidad global)</span>
 
 Si $f$ es continua en $[a,b]\times\mathbb{R}$ y Lipschitz en $y$, el PVI $y'=f(x,y)$, $y(a)=y_0$ tiene solución única en todo $[a,b]$.
 
@@ -97,7 +98,7 @@ $$
 Y_1'=Y_2,\quad\dots,\quad Y_{n-1}'=Y_n,\quad Y_n'=f(x,Y_1,\dots,Y_n),
 $$
 
-es decir $Y'=F(x,Y)$, $Y(x_0)=(y_0,y_0',\dots,y_0^{(n-1)})$. Los métodos se aplican igual, con vectores \[KC, §8.6, p. 565\]. Por ejemplo, $y''=-y$, $y(0)=1$, $y'(0)=0$ es $Y'=\begin{pmatrix}0&1\\-1&0\end{pmatrix}Y$, $Y(0)=(1,0)^T$.
+es decir $Y'=F(x,Y)$, $Y(x_0)=(y_0,y_0',\dots,y_0^{(n-1)})$. Los métodos se aplican igual, con vectores. Por ejemplo, $y''=-y$, $y(0)=1$, $y'(0)=0$ es $Y'=\begin{pmatrix}0&1\\-1&0\end{pmatrix}Y$, $Y(0)=(1,0)^T$.
 
 ## Métodos basados en la serie de Taylor
 
@@ -119,7 +120,7 @@ Se corta la serie, se cambia $y(x_j)$ por su aproximación $y_j$ y se avanza.
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 7.5</span> <span class="nb-name">(Euler y Taylor de orden 2)</span> <span class="nb-src">\[KC, §8.2, pp. 530–531\]</span>
+<span class="nb-title">Definición 7.5</span> <span class="nb-name">(Euler y Taylor de orden 2)</span>
 
 $$
 \text{Euler: } y_{j+1}=y_j+hf(x_j,y_j);\qquad
@@ -208,7 +209,7 @@ Este lema convierte el factor $(1+hL)^n$ que aparece al iterar un paso en $e^{nh
 
 <div class="nb nb-formal nb-teorema" id="teo-global-orden">
 
-<span class="nb-title">Teorema 7.11</span> <span class="nb-name">(error de Euler)</span> <span class="nb-src">\[KC, Teo. 8.5.6, p. 564\]</span>
+<span class="nb-title">Teorema 7.11</span> <span class="nb-name">(error de Euler)</span>
 
 Si $y\in C^2[x_0,b]$ y $f$ es Lipschitz en $y$ con constante $L$, el error $e_n=y(x_n)-y_n$ de Euler cumple
 
@@ -335,7 +336,7 @@ Euler implícito también tiene $\tau=O(h)$ y error global $O(h)$ (ejercicio de 
 
 <div class="nb nb-formal nb-proposicion" id="prop-rk2">
 
-<span class="nb-title">Proposición 7.15</span> <span class="nb-name">(Runge–Kutta de orden 2)</span> <span class="nb-src">\[KC, §8.3, pp. 540–541\]</span>
+<span class="nb-title">Proposición 7.15</span> <span class="nb-name">(Runge–Kutta de orden 2)</span>
 
 $y(x+h)=y+w_1hf+w_2hf\bigl(x+\alpha h,\ y+\beta hf\bigr)+O(h^3)$ si y solo si
 
@@ -367,7 +368,7 @@ Cualquier RK2 tiene $\tau=O(h^2)$, y si $f$ es Lipschitz su $\phi$ también lo e
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 7.16</span> <span class="nb-name">(Runge–Kutta de orden 4)</span> <span class="nb-src">\[KC, §8.3, p. 541\]</span>
+<span class="nb-title">Definición 7.16</span> <span class="nb-name">(Runge–Kutta de orden 4)</span>
 
 $$
 y_{n+1}=y_n+\tfrac16(k_1+2k_2+2k_3+k_4),
@@ -384,7 +385,7 @@ $\tau=O(h^4)$: error global $O(h^4)$ con 4 evaluaciones de $f$ por paso.
 
 </div>
 
-Si $f$ no depende de $y$, RK4 es Simpson sobre $\int_{x_n}^{x_n+h}f$ (los pesos $\frac16,\frac46,\frac16$). Control de paso: comparar un paso de $h$ con dos de $h/2$; la diferencia estima el error local (Runge–Kutta–Fehlberg lo hace con órdenes 4 y 5) \[KC, §8.3, pp. 543–546\].
+Si $f$ no depende de $y$, RK4 es Simpson sobre $\int_{x_n}^{x_n+h}f$ (los pesos $\frac16,\frac46,\frac16$). Control de paso: comparar un paso de $h$ con dos de $h/2$; la diferencia estima el error local (Runge–Kutta–Fehlberg lo hace con órdenes 4 y 5).
 
 **Runge–Kutta implícitos.** Si la pendiente se evalúa en un punto que depende de $y_{n+1}$ (p. ej. $y_{n+1}=y_n+hf(x_n+\theta h,\,(1-\theta)y_n+\theta y_{n+1})$), el método es implícito. Se analiza igual: para $\tau$, cambiar $y_{n+1}$ por $y(x+h)=y+hf+O(h^2)$ dentro de $f$; para estabilidad, ver los tips de §[7.3](#subsec-un-paso).
 
@@ -396,7 +397,7 @@ Si $f$ no depende de $y$, RK4 es Simpson sobre $\int_{x_n}^{x_n+h}f$ (los pesos 
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 7.17</span> <span class="nb-name">(método multipaso)</span> <span class="nb-src">\[KC, §8.4\]</span>
+<span class="nb-title">Definición 7.17</span> <span class="nb-name">(método multipaso)</span>
 
 Con $f_k=f(x_k,y_k)$:
 
@@ -480,7 +481,7 @@ Un error de redondeo $\varepsilon$ en los valores iniciales produce $\varepsilon
 
 <div class="nb nb-formal nb-definicion">
 
-<span class="nb-title">Definición 7.20</span> <span class="nb-name">(condición de la raíz; estabilidad)</span> <span class="nb-src">\[KC, §8.5, p. 558\]</span>
+<span class="nb-title">Definición 7.20</span> <span class="nb-name">(condición de la raíz; estabilidad)</span>
 
 El método cumple la *condición de la raíz* (es *estable*, o cero-estable) si todas las raíces de $\rho$ cumplen $|r|\le1$, y las de módulo $1$ son simples.
 
@@ -490,13 +491,13 @@ Notar que consistencia implica $\rho(1)=0$: *$r_0=1$ siempre es raíz* (raíz pr
 
 <div class="nb nb-formal nb-teorema" id="teo-dahlquist">
 
-<span class="nb-title">Teorema 7.21</span> <span class="nb-name">(Dahlquist)</span> <span class="nb-src">\[KC, Teo. 8.5.1, p. 558\]</span>
+<span class="nb-title">Teorema 7.21</span> <span class="nb-name">(Dahlquist)</span>
 
 Un método multipaso es convergente $\iff$ es consistente y cumple la condición de la raíz.
 
 </div>
 
-Es la versión multipaso de Lax: *convergencia = consistencia + estabilidad*. Y si es de orden $m$ y estable, el error global es $O(h^m)$ \[KC, Teos. 8.5.2–8.5.6, pp. 560–564\].
+Es la versión multipaso de Lax: *convergencia = consistencia + estabilidad*. Y si es de orden $m$ y estable, el error global es $O(h^m)$.
 
 <div class="nb nb-plain nb-ejemplo">
 
