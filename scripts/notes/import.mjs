@@ -214,6 +214,7 @@ function plain(t) {
     .replace(/\\[a-zA-Z]+\*?/g, '').replace(/[{}]/g, '')
     .replace(/\s+/g, ' ').trim();
 }
+const escHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const anchorId = (label) => label.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
@@ -426,6 +427,7 @@ const macroPrelude = extractMacros(preambleTexts.map((t) => stripComments(t, ver
 
 // ---------------------------------------------------------------- figures (collected per file, rendered at the end)
 const figures = []; // { kind: 'tikz' | 'pdf', code | file, out }
+const localDefs = []; // \newcommand definitions found in the topic files (for figs.tex)
 
 // ---------------------------------------------------------------- 4. convert each file
 fs.mkdirSync(outNotes, { recursive: true });
@@ -440,6 +442,14 @@ for (const f of files) {
 
   // literal fixes from the config, before anything else
   for (const [from, to] of cfg.replace ?? []) s = s.replace(new RegExp(from, 'g'), to);
+  // \newcommand definitions inside a topic file (usually small TikZ drawings): out of the text,
+  // into the figures document, which needs them to draw the calls
+  for (let m, re = /\\(?:newcommand|renewcommand)\*?\s*(?:\{\\[A-Za-z]+\}|\\[A-Za-z]+)\s*(?:\[\d\])?\s*\{/g; (m = re.exec(s)); ) {
+    const end = groupEnd(s, m.index + m[0].length - 1, '{', '}');
+    localDefs.push(s.slice(m.index, end));
+    s = s.slice(0, m.index) + s.slice(end);
+    re.lastIndex = m.index;
+  }
   // layout-only commands: run-in \paragraph headings become bold, \qedhere goes (the ∎ is CSS)
   s = s.replace(/\\paragraph\*?\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, '\\textbf{$1}');
   s = s.replace(/\\qedhere\b/g, '');
@@ -463,10 +473,43 @@ for (const f of files) {
     topics.push(plain(s.slice(m.index + m[0].length, groupEnd(s, m.index + m[0].length - 1, '{', '}') - 1)));
   }
 
-  // code environments → verbatim (pandoc turns verbatim into code blocks)
+  // code environments → verbatim (pandoc turns verbatim into code blocks); a [title=…] option
+  // becomes a small heading above the block
   for (const env of Object.keys(cfg.codeEnvs ?? {})) {
-    s = s.replace(new RegExp(`\\\\begin\\{${env}\\}(\\[[^\\]]*\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g'), (_, _o, body) => `\\begin{verbatim}${body}\\end{verbatim}`);
+    for (let m, re = new RegExp(`\\\\begin\\{${env}\\}`, 'g'); (m = re.exec(s)); ) {
+      let i = m.index + m[0].length;
+      let opts = '';
+      if (s[i] === '[') { const e = groupEnd(s, i, '[', ']'); opts = s.slice(i + 1, e - 1); i = e; }
+      const close = s.indexOf(`\\end{${env}}`, i);
+      if (close < 0) break;
+      // title=… or title={…}: up to the next top-level comma
+      const tm = opts.match(/(?:^|,)\s*title\s*=\s*/);
+      let title;
+      if (tm) {
+        const t = opts.slice(tm.index + tm[0].length);
+        title = t[0] === '{' ? t.slice(1, groupEnd(t, 0, '{', '}') - 1) : t.split(',')[0];
+      }
+      const head = title ? block(`<p class="nb-code-title">${escHtml(plain(title))}</p>`) : '';
+      const repl = `${head}\\begin{verbatim}${s.slice(i, close)}\\end{verbatim}`;
+      s = s.slice(0, m.index) + repl + s.slice(close + `\\end{${env}}`.length);
+      re.lastIndex = m.index + repl.length;
+    }
   }
+
+  // tabularx → tabular (pandoc skips tabularx): drop the width, X/L/C/R columns become l/l/c/r
+  for (let m, re = /\\begin\{tabularx\}\s*\{[^{}]*\}\s*\{/g; (m = re.exec(s)); ) {
+    const open = m.index + m[0].length - 1;
+    const end = groupEnd(s, open, '{', '}');
+    const spec = s.slice(open + 1, end - 1)
+      .replace(/[><]\{(?:[^{}]|\{[^{}]*\})*\}/g, '')
+      .replace(/[XL]/g, 'l').replace(/C/g, 'c').replace(/R/g, 'r');
+    const head = `\\begin{tabular}{${spec}}`;
+    s = s.slice(0, m.index) + head + s.slice(end);
+    re.lastIndex = m.index + head.length;
+  }
+  s = s.replace(/\\end\{tabularx\}/g, '\\end{tabular}');
+  // pandoc gives up on a table whose \multicolumn spec has @{…} or |
+  s = s.replace(/(\\multicolumn\{\d+\}\{)([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, (_, head, spec) => `${head}${spec.replace(/@\{[^{}]*\}|\|/g, '')}}`);
 
   // enumerate with a custom label (enumitem's label=(\roman*) …): commonmark only has 1. / 1),
   // so the list becomes an unmarked one whose items start with the PDF's label ("(ii)"),
@@ -490,14 +533,61 @@ for (const f of files) {
 
   // figures
   let figN = 0;
-  const figMarker = (fig) => {
+  const figMarker = (fig, alt) => {
     figN++;
     const out = `${f.slug}-${figN}.svg`;
     figures.push({ ...fig, out });
-    return block(`<figure class="nb-fig"><img src="/notes/${id}/fig/${out}" alt="Figura ${f.number}.${figN}" loading="lazy" /></figure>`);
+    return block(`<figure class="nb-fig"><img src="/notes/${id}/fig/${out}" alt="${escHtml(alt || `Figura ${f.number}.${figN}`)}" loading="lazy" /></figure>`);
   };
   s = s.replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/g, (code) => figMarker({ kind: 'tikz', code }));
   s = s.replace(/\\includegraphics\s*(\[[^\]]*\])?\s*\{([^}]+)\}/g, (_, _o, file) => figMarker({ kind: 'pdf', file }));
+  // macros that draw a picture (\arreglo{S}{4,10,3}): each call is compiled like a TikZ figure;
+  // inline ones (inside a table cell or a line of text) become an <img> in the text
+  for (const [mac, spec] of Object.entries(cfg.figMacros ?? {})) {
+    const re = new RegExp(`\\\\${mac}(?![A-Za-z])`, 'g');
+    for (let m; (m = re.exec(s)); ) {
+      const { values, end } = readArgs(s, m.index + m[0].length, spec.args ?? '');
+      const code = s.slice(m.index, end);
+      const alt = spec.alt !== undefined && values[spec.alt] ? plain(values[spec.alt]).replace(/\s*,\s*/g, ', ') : '';
+      let html;
+      if (spec.inline) {
+        figN++;
+        const out = `${f.slug}-${figN}.svg`;
+        figures.push({ kind: 'tikz', code, out });
+        html = mark(`<img class="nb-fig-inline" src="/notes/${id}/fig/${out}" alt="${escHtml(alt)}" loading="lazy" />`);
+      } else html = figMarker({ kind: 'tikz', code }, alt);
+      s = s.slice(0, m.index) + html + s.slice(end);
+      re.lastIndex = m.index + html.length;
+    }
+  }
+
+  // numbered pseudocode lines (cfg.lines: {"PL": "numbered", "PLfig": "plain", "PLs": "gap"}):
+  // \PL{level}{text} → <div class="nb-pl nb-pl-<level>">, numbered by a CSS counter;
+  // a leading step label (cfg.stepMacro, e.g. \St{3}) becomes <span class="nb-pl-step">
+  for (const [mac, kind] of Object.entries(cfg.lines ?? {})) {
+    const re = new RegExp(`\\\\${mac}(?![A-Za-z])`, 'g');
+    for (let m; (m = re.exec(s)); ) {
+      let html;
+      let end = m.index + m[0].length;
+      if (kind === 'gap') html = block('<div class="nb-pl-gap"></div>');
+      else {
+        const r = readArgs(s, end, 'mm');
+        end = r.end;
+        let [lvl, text] = r.values;
+        let step = '';
+        const st = cfg.stepMacro && text.match(new RegExp(`^\\s*\\\\${cfg.stepMacro}\\s*\\{([^}]*)\\}`));
+        if (st) { step = mark(`<span class="nb-pl-step">Step ${escHtml(st[1])}:</span>`) + ' '; text = text.slice(st[0].length); }
+        // leading \quad / \qquad are indentation: keep them as fixed gaps
+        const q = text.match(/^(\s*\\q?quad\b)+/);
+        if (q) step += [...q[0].matchAll(/\\(q?quad)/g)].map((x) => mark(`<span class="nb-pl-${x[1]}"></span>`)).join('');
+        if (q) text = text.slice(q[0].length);
+        const cls = `nb-pl nb-pl-${(lvl ?? '0').trim()}${kind === 'plain' ? ' nb-pl-plain' : ''}${step ? ' nb-pl-stepline' : ''}`;
+        html = block(`<div class="${cls}">`) + `${step}${text.trim() || '~'}` + block('</div>');
+      }
+      s = s.slice(0, m.index) + html + s.slice(end);
+      re.lastIndex = m.index + html.length;
+    }
+  }
 
   // boxes: numbered in document order, like LaTeX's shared counter (reset per section)
   let counter = 0;
@@ -535,9 +625,8 @@ for (const f of files) {
       // its own paragraph inside <summary> (markdown is only parsed between blank lines)
       const title = (b.title !== undefined && values[b.title]) || b.label;
       const plainTitle = !/[\\$~{}]/.test(title);
-      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       out += block(`<details class="${classes}"${idAttr}>`);
-      out += plainTitle ? block(`<summary>${esc(title)}</summary>`) : block('<summary>') + `\n\n${title}\n\n` + block('</summary>');
+      out += plainTitle ? block(`<summary>${escHtml(title)}</summary>`) : block('<summary>') + `\n\n${title}\n\n` + block('</summary>');
       out += block('<div class="nb-body">');
       if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
       last = rest;
@@ -545,7 +634,8 @@ for (const f of files) {
     }
     out += block(`<div class="${classes}"${idAttr}>`);
     // the title opens the first paragraph: NBTITLE…NBNAMEEND wraps a "(name)" that pandoc converts
-    const dot = b.runIn ? '.' : '';
+    // run-in titles end with a period, unless they already end with punctuation ("¿Por qué…?")
+    const dot = b.runIn && !/[.?!:]\s*$/.test(plain(name ?? '')) ? '.' : '';
     const titleHtml = label ? `<span class="nb-title">${titleText}${name ? '' : dot}</span>` : '';
     let head = mark(titleHtml);
     if (name) head += label ? ` NBNAMESTART(${name})${dot}NBNAMEEND` : ` NBTITLESTART${name}${dot}NBTITLEEND`;
@@ -588,6 +678,8 @@ for (const f of files) {
   md = md.replace(/NBNAMESTART([\s\S]*?)NBNAMEEND/g, '<span class="nb-name">$1</span>');
   md = md.replace(/NBTITLESTART([\s\S]*?)NBTITLEEND/g, '<span class="nb-title">$1</span>');
   md = md.replace(/NBMARK(\d+)X/g, (_, n) => markers[+n]);
+  // macros like \ceil{…} = \ensuremath{…} land inside math, where KaTeX has no \ensuremath
+  md = md.replace(/\\ensuremath\s*\{/g, '{');
   md = md.replace(/^(\s*)<span class="nb-title"><\/span>\s*/gm, '$1');
   md = md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
   const leftovers = md.match(/NB(MARK|NAME|TITLE)[A-Z0-9]*/g);
@@ -636,6 +728,7 @@ if (!flag('skip-figs') && figures.length) {
 \\PreviewEnvironment{tikzpicture}
 \\setlength\\PreviewBorder{4pt}
 \\begin{document}
+${localDefs.join('\n')}
 ${tikz.map((x) => x.code).join('\n\n')}
 \\end{document}
 `;

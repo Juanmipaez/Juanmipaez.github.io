@@ -10,6 +10,9 @@
      <div class="nb nb-note …">                        neutral side boxes (exercise tips)
      <span class="nb-title">Teorema 2.1</span> <span class="nb-name">(…)</span>
      <figure class="nb-fig"><img src="…svg"></figure>  TikZ / PDF figures
+     <img class="nb-fig-inline">                       small TikZ pictures inside a line or table cell
+     <div class="nb-pl nb-pl-<level>">                  numbered pseudocode lines inside .nb-pseudo
+     <p class="nb-code-title">                          title of a console/code block
    Layout: ≥ 1100px three columns (contents | body ~68ch | margin with the "Idea" boxes, Tufte-style);
    below that one column, with the contents in a sticky <details> bar. Reading levels are a class on
    the <article> (level-summary | level-full | level-proofs), set by scripts/note-page.ts.
@@ -118,6 +121,42 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 /* pseudocode and console blocks keep the terminal look from prose.css */
 .note-body pre.pseudo { white-space: pre; line-height: 1.5; }
 
+/* pseudocode boxes (\PL{level}{text}): one numbered line per <div class="nb-pl nb-pl-<level>">.
+   Level 0 holds the "Step n:" column; level k ≥ 1 starts after it, plus (k-1) indent steps. */
+.note-body .nb-pseudo { counter-reset: pl; --plNum: 2.2em; --plStep: 3.8em; --plIndent: 1.35em; }
+.note-body .nb-pl { --ind: 0em; counter-increment: pl; position: relative; padding-left: calc(var(--plNum) + var(--ind)); line-height: 1.55; }
+.note-body .nb-pl > p { margin: 0; }
+.note-body .nb-pl::before {
+  content: counter(pl); position: absolute; left: 0; top: .3em; width: 1.6em; text-align: right;
+  font-family: var(--fontMono); font-size: .72em; color: var(--muted);
+}
+.note-body .nb-pl-plain { counter-increment: none; }
+.note-body .nb-pl-plain::before { content: none; }
+.note-body .nb-pl-1 { --ind: var(--plStep); }
+.note-body .nb-pl-2 { --ind: calc(var(--plStep) + var(--plIndent)); }
+.note-body .nb-pl-3 { --ind: calc(var(--plStep) + 2 * var(--plIndent)); }
+.note-body .nb-pl-4 { --ind: calc(var(--plStep) + 3 * var(--plIndent)); }
+.note-body .nb-pl-5 { --ind: calc(var(--plStep) + 4 * var(--plIndent)); }
+.note-body .nb-pl-6 { --ind: calc(var(--plStep) + 5 * var(--plIndent)); }
+.note-body .nb-pl-7 { --ind: calc(var(--plStep) + 6 * var(--plIndent)); }
+/* "Step n:" hangs: wrapped text lines up after the label */
+.note-body .nb-pl-stepline > p { padding-left: var(--plStep); text-indent: calc(-1 * var(--plStep)); }
+.note-body .nb-pl-step { display: inline-block; width: var(--plStep); text-indent: 0; }
+.note-body .nb-pl-quad { display: inline-block; width: 1em; }
+.note-body .nb-pl-qquad { display: inline-block; width: 2em; }
+.note-body .nb-pl-gap { height: .5em; }
+
+/* small pictures inside a line or a table cell (arrays, bars): on paper, like the figures */
+.note-body .nb-fig-inline { display: inline-block; vertical-align: middle; max-width: 100%; height: auto; padding: 2px; background: var(--figPaper); border-radius: 3px; }
+
+/* console output: its title sits right above the block */
+.note-body .nb-code-title { margin: 1.4em 0 .35em; font-family: var(--fontMono); font-size: 12px; color: var(--muted); }
+.note-body .nb-code-title + pre { margin-top: 0; }
+
+/* desk checks fold like proofs, but they are not proofs: no ∎, and they don't hang under a result */
+.note-body .nb-prueba, .note-body .nb-pruebapropia { margin-top: 1.2em; }
+.note-body .nb-prueba > .nb-body::after, .note-body .nb-pruebapropia > .nb-body::after { content: none; }
+
 /* ---- figures: LaTeX figures are black ink, so they sit on paper in both themes ---- */
 .note-body .nb-fig { margin: 1.2em 0; padding: 14px; background: var(--figPaper); border: 1px solid var(--rule); border-radius: var(--radius); text-align: center; overflow-x: auto; }
 .note-body .nb-fig img { display: inline-block; max-width: 100%; height: auto; border-radius: 0; }
@@ -172,6 +211,7 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 @media (max-width: 600px) {
   .note-body .nb-formal, .note-body .nb-intuition, .note-body .nb-alert, .note-body .nb-note { padding: 10px 12px; }
   .note-pager { grid-template-columns: 1fr 1fr; }
+  .note-body .nb-pseudo { --plNum: 1.8em; --plStep: 3.2em; --plIndent: 1em; font-size: .95em; }
   .note-pager-up { grid-column: 1 / -1; grid-row: 2; text-align: center; }
 }
 
