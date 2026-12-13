@@ -17,3 +17,4 @@
 @import './components/rows.css';   /* list rows + status chips              */
 @import './components/cards.css';  /* subject cards + "now" list            */
 @import './components/prose.css';  /* Markdown / KaTeX content              */
+@import './components/notes.css';  /* library topic pages: boxes, toc, pager */

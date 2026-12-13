@@ -18,5 +18,8 @@
     "remark-math": "^6.0.0"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "overrides": {
+    "katex": "$katex"
+  }
 }

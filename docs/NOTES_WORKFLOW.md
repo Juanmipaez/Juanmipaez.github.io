@@ -1,0 +1,56 @@
+# Library notes: from a LaTeX notebook to the site
+
+Each subject in the library is one LaTeX notebook (`~/Universidad/<Materia>/Cuaderno/`).
+On the site it becomes:
+
+- **one downloadable PDF** with the whole notebook: `public/notes/<id>/<id>.pdf`, linked from the subject page and from every topic;
+- **one page per topic** (each `\section`, or each `\chapter` in a `book`), read like a blog post with KaTeX: `src/content/notes/<id>/<NN-slug>.md` → `/library/<id>/<NN-slug>` (and `/es/…`).
+
+The `.tex` is the source of truth. The `.md` files are **generated** by `scripts/notes/import.mjs` and are regenerated every time it runs, because the notebooks keep changing. Fix problems in the `.tex` or in `scripts/notes/subjects/<id>.json`, never by hand in the `.md`. Only these frontmatter lines survive a re-run (keep them as JSON strings/arrays): `titleEn`, `topicsEn`, `partEn`, `summary`, `summaryEn` (and `titleEs`/`topicsEs`/`partEs`/`summaryEs` for English notes).
+
+## Tools
+`latexmk` with pdflatex/xelatex, `pandoc` (`sudo pacman -S pandoc-cli`) and `pdftocairo` (poppler). None of them run on GitHub: the generated `.md`, PDF and SVG files are committed.
+
+## One subject, one branch
+1. `git switch main && git pull && git switch -c notes/<id>`
+2. Write `scripts/notes/subjects/<id>.json` (copy one that exists; options below). In `src/content/subjects/<id>.md` set `pdf: /notes/<id>/<id>.pdf` and `semester`.
+3. `node scripts/notes/import.mjs <id>` compiles the notebook, writes the topic pages and figures, and prints a report:
+   - *numbering differs from the PDF*: a box was counted differently than LaTeX did, usually a numbered environment missing from `boxes`;
+   - *unresolved references*: a `\ref` whose `\label` isn't in the `.aux`;
+   - *figures*: a TikZ picture or an image that didn't convert;
+   - *pandoc skipped*: commands pandoc dropped. Most are layout (`\smallskip`, `\needspace`), but look for any that are content and add them to `macros` or `replace`.
+   Re-run until the report only lists harmless layout commands. `--only 03` converts a single file and `--skip-pdf` reuses the last compile.
+4. Add the translations to each `.md`: `titleEn` and `topicsEn` (Claude drafts them, Juanmi reviews). The body stays in Spanish.
+5. `npm run dev` and read every topic: `/library/<id>`, prev/next, both themes, 390px width, `/es/library/<id>`.
+6. Checks:
+   ```bash
+   npm run build
+   grep -rlc 'katex-error' dist/ | wc -l    # must be 0: math KaTeX could not render
+   ```
+7. Show the diff, write the commit message, and Juanmi commits and opens the PR.
+
+## Subject config (`scripts/notes/subjects/<id>.json`)
+| key | meaning |
+|---|---|
+| `source` | notebook folder (`~` allowed) |
+| `main` | main file, default `main.tex` |
+| `engine` | `pdf`, `xelatex` or `lualatex` |
+| `sections` | folder with one file per topic (`secciones`, `capitulos`) |
+| `level` | `section` (article) or `chapter` (book): what one page is |
+| `includeMacros` | commands in `main.tex` that include a topic file, default `["input","include"]` (e.g. add `"capitulo"`) |
+| `language`, `semester` | copied to every topic |
+| `macroFiles` | preamble files whose `\newcommand`s pandoc should expand (`\R`, `\norm`…) |
+| `macros` | add or override macros: `{"libro": "[1]{[SC #1]}"}`; `null` removes one |
+| `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain` |
+| `dropBoxes` | default boxes to ignore |
+| `srcFormat` | how a box's book reference is shown, `#` = the argument (e.g. `"[KC, #]"`) |
+| `codeEnvs` | environments shown as code blocks (e.g. `{"consola": "text"}`) |
+| `replace` | `[regex, replacement]` pairs applied to every topic file first |
+| `order` | `{file: number}` overrides for topic numbers (files without a leading number get 90+) |
+
+## What the converter does
+- Boxes are numbered in document order with a counter reset per topic, like LaTeX's `resultado`, and checked against the `.aux`.
+- `\ref`/`\eqref` become links that show the PDF's number. Links to another topic use `/library/<id>/<slug>#label`, and the topic page rewrites them for the Spanish site (`localizeHtml` in `src/data/content.ts`).
+- Labelled equations get `\tag{n}` and an anchor. `align`/`gather` become `aligned`/`gathered`.
+- TikZ pictures are compiled with the notebook's own preamble (`preview` package) and converted to SVG. `\includegraphics` PDFs are converted too. Figures sit on a light "paper" card in both themes (`--figPaper`).
+- `\paragraph{X}` becomes bold run-in text and `\qedhere` is dropped (the ∎ comes from CSS).

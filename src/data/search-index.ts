@@ -31,13 +31,14 @@ export async function buildSearchIndex(lang: Lang): Promise<SearchItem[]> {
     return { title, meta: sub ?? '', href: href(lang, `/library/${s.id}`), kind: t('kind.subject') };
   });
 
+  const subjectTitles = new Map((await getSubjects()).map((s) => [s.id, subjectText(s, lang).title]));
   const notes: SearchItem[] = (await getNotes()).map((n) => {
     const { title, topics } = noteText(n, lang);
     // Also include the original title, so a Spanish search works on the English site.
     const original = title === n.data.title ? '' : n.data.title;
     return {
       title,
-      meta: [topics.join(' · '), original].filter(Boolean).join(' · '),
+      meta: [subjectTitles.get(n.data.subject.id), topics.join(' · '), original].filter(Boolean).join(' · '),
       href: href(lang, `/library/${n.data.subject.id}/${noteSlug(n)}`),
       kind: t('kind.note'),
     };
