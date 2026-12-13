@@ -99,6 +99,48 @@ function groupEnd(s, i, open, close) {
   throw new Error(`unbalanced ${open}${close} near: ${s.slice(i, i + 60)}`);
 }
 
+const roman = (n) => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((acc, [v, r]) => { while (n >= v) { acc += r; n -= v; } return acc; }, '');
+const counterFormats = {
+  arabic: (n) => String(n), roman, Roman: (n) => roman(n).toUpperCase(),
+  alph: (n) => String.fromCharCode(96 + n), Alph: (n) => String.fromCharCode(64 + n),
+};
+
+/**
+ * Rewrites every \begin{enumerate}[label=…] as an itemize whose \items carry
+ * the label as text, wrapped in <div class="nb-labelled"> so CSS can drop the bullets.
+ */
+function labelledLists(s, mark, block) {
+  const openRe = /\\begin\{enumerate\}\s*\[([^\]]*label\s*=[^\]]*)\]/g;
+  for (;;) {
+    const opens = [...s.matchAll(openRe)];
+    if (!opens.length) return s;
+    // the last labelled list in the file has no labelled list inside it, so work back from the end
+    const m = opens[opens.length - 1];
+    const bodyStart = m.index + m[0].length;
+    let depth = 1, i = -1, end = -1;
+    const tok = /\\(begin|end)\{enumerate\}/g;
+    tok.lastIndex = bodyStart;
+    for (let t; (t = tok.exec(s)); ) {
+      depth += t[1] === 'begin' ? 1 : -1;
+      if (depth === 0) { end = t.index; i = tok.lastIndex; break; }
+    }
+    if (end < 0) throw new Error(`unclosed enumerate near: ${s.slice(m.index, m.index + 60)}`);
+    const label = m[1].match(/label\s*=\s*(\{[^}]*\}|[^,]*)/)[1].replace(/^\{|\}$/g, '').trim();
+    let body = s.slice(bodyStart, end), n = 0, d = 0, out = '';
+    // number only this list's own \items (not those of nested itemize/enumerate)
+    for (const part of body.split(/(\\begin\{(?:itemize|enumerate|description)\}|\\end\{(?:itemize|enumerate|description)\}|\\item\b(?:\s*\[[^\]]*\])?)/)) {
+      if (/^\\begin/.test(part)) d++;
+      else if (/^\\end/.test(part)) d--;
+      if (d === 0 && /^\\item\b/.test(part)) {
+        const text = label.replace(/\\(arabic|roman|Roman|alph|Alph)\*/g, (_, f) => counterFormats[f](n + 1));
+        n++;
+        out += `\\item ${mark(`<span class="nb-item-label">${text}</span>`)} `;
+      } else out += part;
+    }
+    s = s.slice(0, m.index) + block('<div class="nb-labelled">') + `\\begin{itemize}${out}\\end{itemize}` + block('</div>') + s.slice(i);
+  }
+}
+
 /** Reads LaTeX arguments (spec like 'oo' or 'mo') starting at i. Returns { values, end }. */
 function readArgs(s, i, spec) {
   const values = [];
@@ -308,6 +350,11 @@ for (const f of files) {
   for (const env of Object.keys(cfg.codeEnvs ?? {})) {
     s = s.replace(new RegExp(`\\\\begin\\{${env}\\}(\\[[^\\]]*\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g'), (_, _o, body) => `\\begin{verbatim}${body}\\end{verbatim}`);
   }
+
+  // enumerate with a custom label (enumitem's label=(\roman*) …): commonmark only has 1. / 1),
+  // so the list becomes an unmarked one whose items start with the PDF's label ("(ii)"),
+  // which keeps references like "Proposición 5.3(ii)" readable.
+  s = labelledLists(s, mark, block);
 
   // display-math environments → \[ … \] with \tag from the .aux, anchors before them
   s = s.replace(/\\begin\{subequations\}|\\end\{subequations\}/g, '');

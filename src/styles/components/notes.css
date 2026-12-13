@@ -54,6 +54,11 @@
 .note-body .nb-plain .nb-title { color: var(--ink); }
 .note-body .nb-plain.nb-observacion .nb-title { font-family: var(--fontBody); font-style: italic; font-weight: 400; font-size: 1em; }
 
+/* enumerate with a custom label: the label is text at the start of each item, hanging like LaTeX's */
+.note-body .nb-labelled > ul { list-style: none; padding-left: 2.2em; }
+.note-body .nb-labelled > ul > li > :first-child > .nb-item-label:first-child,
+.note-body .nb-labelled > ul > li > .nb-item-label:first-child { display: inline-block; width: 2.2em; margin-left: -2.2em; }
+
 /* pseudocode and console blocks keep the terminal look from prose.css */
 .note-body pre.pseudo { white-space: pre; line-height: 1.5; }
 
