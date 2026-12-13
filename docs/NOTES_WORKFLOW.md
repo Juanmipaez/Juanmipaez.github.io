@@ -42,7 +42,7 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 | `language`, `semester` | copied to every topic |
 | `macroFiles` | preamble files whose `\newcommand`s pandoc should expand (`\R`, `\norm`…) |
 | `macros` | add or override macros: `{"libro": "[1]{[SC #1]}"}`; `null` removes one |
-| `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain`. `src` is the argument that holds a book reference: it is collected, never shown |
+| `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain`. `src` is the argument that holds a book reference: it is collected, never shown. With several books in `cite`, it can start with the key and hold several places split by `;` (`[SC p.~132; KL Def.~4.2]`); a part with no known key (`RFC 2104`) is reported and left out |
 | `dropBoxes` | default boxes to ignore |
 | `cite` | book citations: `{"key": "KC", "macros": ["libro"], "pattern": "…"}` (or an array, one per book). `macros` are one-argument commands whose argument is a place in the book (`\libro{§3.1, p.~79}`); `pattern` is a regex for citations typed as text, group 1 = the place (default `[KEY, …]`). See *Book references* below |
 | `codeEnvs` | environments shown as code blocks (e.g. `{"consola": "text"}`); a `[title=…]` option becomes a small heading above the block |

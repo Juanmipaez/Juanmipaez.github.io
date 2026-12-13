@@ -54,7 +54,8 @@ const lang = cfg.language ?? 'es';
 //   args: LaTeX arguments after \begin{env}: 'o' optional [..], 'm' mandatory {..}
 //   name: index of the argument shown as "(…)"; title: index of an argument that replaces the label
 //   src: index of an argument that holds a book reference ("Teo. 1.1.2, p. 6"); it is not shown,
-//        only collected into the note's `references` (book = the first entry of cfg.cite)
+//        only collected into the note's `references` (book = the first entry of cfg.cite, or the
+//        key it starts with: "KL Def.~3.25"; see srcRefs)
 //   fold: folded box, closed by default: <details class="nb …"><summary>label</summary><div class="nb-body">…
 //         (no JS; the title, or the label, becomes the <summary>)
 const defaultBoxes = {
@@ -263,6 +264,26 @@ function takeCites(s) {
 }
 
 /**
+ * A box's book-reference argument → [key, place] pairs. "Teo. 1.1.2, p. 6" belongs to the first
+ * book in cfg.cite; when the notebook cites several books, the argument can start with a key and
+ * hold several places split by ";": "SC p.~132; KL Def.~4.2". A part that names no configured book
+ * ("RFC 2104") is reported and left out.
+ */
+function srcRefs(arg, file) {
+  if (!cites.length) return [];
+  const keyed = (part) => cites.find((c) => part.startsWith(c.key + ' ') || part.startsWith(c.key + '~'));
+  const parts = arg.split(';').map((p) => p.trim()).filter(Boolean);
+  if (!parts.some(keyed)) return [[cites[0].key, arg]];
+  const out = [];
+  for (const part of parts) {
+    const c = keyed(part);
+    if (c) out.push([c.key, part.slice(c.key.length + 1)]);
+    else report.warnings.push(`${file}: reference "${part}" names no book in cite, left out`);
+  }
+  return out;
+}
+
+/**
  * [key, place] pairs → one line per book, e.g. "KC §3.1–3.4, pp. 319–323".
  * A place gives its section (§3.1, or Teo./Ej./Prob. 3.1.2 → 3.1); places with no section give pages.
  */
@@ -287,7 +308,8 @@ function summarizeRefs(found) {
     else r.other.add(p); // neither a section nor a page: keep it as written
   }
   const out = [];
-  for (const [key, { secs, pages, other }] of byKey) {
+  const rank = (k) => { const i = cites.findIndex((c) => c.key === k); return i < 0 ? cites.length : i; };
+  for (const [key, { secs, pages, other }] of [...byKey].sort((x, y) => rank(x[0]) - rank(y[0]))) {
     const parts = [];
     const sorted = [...secs].map((x) => x.split('.').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
     const runs = [];
@@ -628,7 +650,7 @@ for (const f of files) {
       out += block(`<details class="${classes}"${idAttr}>`);
       out += plainTitle ? block(`<summary>${escHtml(title)}</summary>`) : block('<summary>') + `\n\n${title}\n\n` + block('</summary>');
       out += block('<div class="nb-body">');
-      if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
+      if (srcArg) refsFound.push(...srcRefs(srcArg, f.name));
       last = rest;
       continue;
     }
@@ -639,7 +661,7 @@ for (const f of files) {
     const titleHtml = label ? `<span class="nb-title">${titleText}${name ? '' : dot}</span>` : '';
     let head = mark(titleHtml);
     if (name) head += label ? ` NBNAMESTART(${name})${dot}NBNAMEEND` : ` NBTITLESTART${name}${dot}NBTITLEEND`;
-    if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
+    if (srcArg) refsFound.push(...srcRefs(srcArg, f.name));
     out += `${head}${b.runIn ? ' ' : '\n\n'}`;
     last = rest;
   }
