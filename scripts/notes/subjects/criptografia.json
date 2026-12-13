@@ -1,0 +1,67 @@
+{
+  "source": "~/Universidad/Criptografia/Cuaderno",
+  "main": "main.tex",
+  "engine": "pdf",
+  "sections": "secciones",
+  "level": "section",
+  "language": "es",
+  "semester": "2026-II",
+  "macroFiles": [
+    "preambulo.tex"
+  ],
+  "macros": {
+    "termino": "[2][]{\\textbf{#2}}",
+    "reto": "[1]{}",
+    "getsr": "{\\xleftarrow{\\text{\\textdollar}}}"
+  },
+  "cite": [
+    {
+      "key": "SC",
+      "macros": [
+        "libro"
+      ],
+      "pattern": "\\(SC\\s+(p\\.[^)]*)\\)"
+    },
+    {
+      "key": "C101",
+      "macros": [
+        "cien"
+      ]
+    },
+    {
+      "key": "KL"
+    }
+  ],
+  "boxes": {
+    "ataque": {
+      "kind": "alert",
+      "label": "Ataque",
+      "numbered": true,
+      "args": "oo",
+      "name": 0,
+      "src": 1
+    },
+    "esencial": {
+      "kind": "note",
+      "label": "Lo esencial",
+      "args": ""
+    },
+    "caso": {
+      "kind": "plain",
+      "label": "Caso real",
+      "runIn": true,
+      "args": "mo",
+      "title": 0,
+      "src": 1
+    }
+  },
+  "replace": [
+    [
+      "\\\\begin\\{caso\\}\\{",
+      "\\begin{caso}{Caso real: "
+    ]
+  ],
+  "order": {
+    "A_siglas": 12
+  }
+}
