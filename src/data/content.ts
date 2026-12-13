@@ -1,6 +1,6 @@
 // Small helpers so every page sorts, counts and translates content the same way.
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { href, type Lang } from '../i18n';
+import { href, useT, type Lang } from '../i18n';
 
 const statusRank = { building: 0, done: 1, archived: 2 } as const;
 
@@ -85,7 +85,60 @@ export function noteText(note: CollectionEntry<'notes'>, lang: Lang) {
     : { title: d.titleEs ?? d.title, topics: d.topicsEs ?? d.topics, part: d.partEs ?? d.part, summary: d.summaryEs ?? d.summary };
 }
 
+/**
+ * A subject's book, split for display: "D. Kincaid y W. Cheney" / title / "3.ª ed., AMS, 2002".
+ * The title is returned apart so the page can set it in italics.
+ */
+export function bookText(book: CollectionEntry<'subjects'>['data']['references'][number], lang: Lang) {
+  const t = useT(lang);
+  const { authors, title, edition, publisher, year } = book;
+  const names = authors.length > 1 ? `${authors.slice(0, -1).join(', ')} ${t('library.and')} ${authors.at(-1)}` : authors.join('');
+  // ordinal: "3.ª" in Spanish, "3rd" in English
+  const nth = (n: number) =>
+    lang === 'es' ? `${n}.ª` : `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+  const rest = [edition && `${nth(edition)} ${t('library.edition')}`, publisher, year].filter(Boolean).join(', ');
+  return { authors: names, title, rest };
+}
+
 /** "02" for topic 2: the number shown before a topic's title. */
 export function topicNumber(note: CollectionEntry<'notes'>) {
   return String(note.data.order).padStart(2, '0');
+}
+
+// ---------- library: numbers computed from the notes themselves ----------
+
+/** Reading speed used for "N min read". A plain assumption, not a measurement. */
+const WORDS_PER_MINUTE = 200;
+
+/**
+ * What a topic contains, counted from its generated Markdown at build time:
+ * theorem boxes (`nb-teorema`), example boxes (`nb-ejemplo`) and reading minutes.
+ * Words are counted in the text only: math, HTML tags and link targets are left out.
+ */
+export function noteStats(note: CollectionEntry<'notes'>) {
+  const body = note.body ?? '';
+  const count = (cls: string) => (body.match(new RegExp(`class="[^"]*\\b${cls}\\b`, 'g')) ?? []).length;
+  const text = body
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/\$[^$\n]+\$/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']');
+  const words = (text.match(/\p{L}[\p{L}\p{N}'’-]*/gu) ?? []).length;
+  return {
+    theorems: count('nb-teorema'),
+    examples: count('nb-ejemplo'),
+    words,
+    minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+  };
+}
+
+/** "3.2" for the second h2 of topic 3: the same number the subsection has in the notebook. */
+export function sectionNumber(note: CollectionEntry<'notes'>, index: number) {
+  return `${note.data.order}.${index + 1}`;
+}
+
+/** Puts "§3.2" in front of every h2 of a rendered topic (in order, like LaTeX's \subsection). */
+export function numberHeadings(html: string, note: CollectionEntry<'notes'>) {
+  let i = 0;
+  return html.replace(/<h2([^>]*)>/g, (_, attrs) => `<h2${attrs}><span class="h-num">§${sectionNumber(note, i++)}</span> `);
 }

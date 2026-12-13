@@ -8,6 +8,8 @@ import {
   noteNeighbors,
   noteSlug,
   noteText,
+  numberHeadings,
+  sectionNumber,
   subjectText,
   topicNumber,
 } from '../../../../data/content';
@@ -26,18 +28,25 @@ export async function getStaticPaths() {
 const { note, subject } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
-const { tex, semester, language, updated } = note.data;
+const { tex, semester, language, updated, references } = note.data;
 const pdf = note.data.pdf ?? subject.data.pdf;
 const { title, topics, part } = noteText(note, lang);
 const subjectTitle = subjectText(subject, lang).title;
 const { headings } = await render(note);
-const html = localizeHtml(note.rendered?.html ?? '', lang);
-const toc = headings.filter((h) => h.depth === 2);
+const html = numberHeadings(localizeHtml(note.rendered?.html ?? '', lang), note);
+const toc = headings.filter((h) => h.depth === 2).map((h, i) => ({ ...h, num: sectionNumber(note, i) }));
+// reading levels: the selector sets a class on the <article> (scripts/note-page.ts, styles in notes.css)
+const levels = [
+  { id: 'summary', label: t('library.levelSummary'), hint: t('library.levelSummaryHint') },
+  { id: 'full', label: t('library.levelFull'), hint: t('library.levelFullHint') },
+  { id: 'proofs', label: t('library.levelProofs'), hint: t('library.levelProofsHint') },
+];
 const { prev, next } = await noteNeighbors(note);
 const noteHref = (n: typeof note) => href(lang, `/library/${subject.id}/${noteSlug(n)}`);
 ---
-<Base title={`${title} · ${subjectTitle}`} description={`${title}: ${subjectTitle}.`}>
-  <header class="page-head">
+<Base title={`${title} · ${subjectTitle}`} description={`${title}: ${subjectTitle}.`} wide>
+<div class="note-page">
+  <header class="page-head note-head">
     <div class="crumbs">
       <a href={href(lang, '/library')}>{t('library.crumb')}</a> /
       <a href={href(lang, `/library/${subject.id}`)}>{subject.id}</a> / {topicNumber(note)}
@@ -52,20 +61,47 @@ const noteHref = (n: typeof note) => href(lang, `/library/${subject.id}/${noteSl
       {pdf && <a href={pdf} download>{note.data.pdf ? 'pdf ↓' : t('library.fullPdf')}</a>}
       {tex && <a href={tex} target="_blank" rel="noopener noreferrer">{t('library.source')}</a>}
     </div>
+    {references.length > 0 && (
+      <div class="facts">
+        <span>{t('library.basedOn')}: <a href={href(lang, `/library/${subject.id}#references`)}>{references.join('; ')}</a></span>
+      </div>
+    )}
     {topics.length > 0 && <div class="facts">{topics.map((tp) => <span>#{tp}</span>)}</div>}
     {language !== lang && <p class="page-note">{t('library.inLang')}</p>}
+    <div class="note-level" role="group" aria-label={t('library.level')} data-note-level>
+      <span class="note-level-label" aria-hidden="true">{t('library.level')}:</span>
+      {levels.map((l) => (
+        <button type="button" class="note-level-btn" data-level={l.id} aria-pressed={l.id === 'full' ? 'true' : 'false'} title={l.hint}>
+          {l.label}<span class="sr-only">: {l.hint}</span>
+        </button>
+      ))}
+    </div>
   </header>
 
-  {toc.length > 1 && (
-    <nav class="note-toc" aria-label={t('library.contents')}>
-      <p class="note-toc-title">{t('library.contents')}</p>
-      <ol>
-        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-      </ol>
-    </nav>
-  )}
+  <div class="note-layout">
+    {toc.length > 1 && (
+      <nav class="note-toc" aria-label={t('library.contents')} data-note-toc>
+        <p class="note-toc-title">{t('library.contents')}</p>
+        <ol>
+          {toc.map((h) => <li><a href={`#${h.slug}`}><span class="note-toc-num">§{h.num}</span> {h.text}</a></li>)}
+        </ol>
+      </nav>
+    )}
+    {toc.length > 1 && (
+      <details class="note-tocbar" data-note-tocbar>
+        <summary>
+          <span class="note-tocbar-sec" data-toc-current>{t('library.contents')}</span>
+        </summary>
+        <nav aria-label={t('library.contents')}>
+          <ol>
+            {toc.map((h) => <li><a href={`#${h.slug}`}><span class="note-toc-num">§{h.num}</span> {h.text}</a></li>)}
+          </ol>
+        </nav>
+      </details>
+    )}
 
-  <article class="prose note-body" lang={language} set:html={html} />
+    <article class="prose note-body level-full" lang={language} set:html={html} data-note-body />
+  </div>
 
   <nav class="note-pager" aria-label={t('library.topicsTitle')}>
     {prev ? (
@@ -82,4 +118,7 @@ const noteHref = (n: typeof note) => href(lang, `/library/${subject.id}/${noteSl
       </a>
     ) : <span />}
   </nav>
+</div>
 </Base>
+
+<script>import '../../../../scripts/note-page';</script>

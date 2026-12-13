@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { getSubjects, getNotes, noteSlug, noteText, subjectText, topicNumber } from '../../../../data/content';
+import { bookText, getSubjects, getNotes, noteSlug, noteStats, noteText, subjectText, topicNumber } from '../../../../data/content';
 import { href, langFromParam, langPaths, useT } from '../../../../i18n';
 
 export async function getStaticPaths() {
@@ -17,8 +17,10 @@ const { subject, notes } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
 const { title, sub, description } = subjectText(subject, lang);
-const { pdf, semester } = subject.data;
-const rows = notes.map((n) => ({ note: n, ...noteText(n, lang) }));
+const { pdf, semester, references } = subject.data;
+// counts come from each topic's .md at build time (data/content.ts → noteStats)
+const rows = notes.map((n) => ({ note: n, ...noteText(n, lang), stats: noteStats(n) }));
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // Topics are already in order; keep consecutive topics of the same part together.
 const groups: { part?: string; rows: typeof rows }[] = [];
@@ -47,23 +49,44 @@ for (const r of rows) {
     groups.map((g) => (
       <section class="section">
         <div class="section-header"><h2 class="section-title">{g.part ?? t('library.topicsTitle')}</h2></div>
-        <ul class="rows">
-          {g.rows.map(({ note: n, title: nt, topics: ntp, summary }) => (
-            <li class="row">
-              <div>
-                <a class="row-title" href={href(lang, `/library/${subject.id}/${noteSlug(n)}`)}>
-                  <span class="row-num">{topicNumber(n)}</span>{nt}
-                </a>
-                <p class="row-desc">{summary ?? ntp.join(' · ')}</p>
-              </div>
-              <div class="row-meta">
-                {n.data.language !== lang && <span class="chip">{n.data.language}</span>}
-                {n.data.pdf && <span class="chip">pdf</span>}
-              </div>
+        <ul class="topic-cards">
+          {g.rows.map(({ note: n, title: nt, topics: ntp, summary, stats }) => (
+            <li>
+              <a class="topic-card" href={href(lang, `/library/${subject.id}/${noteSlug(n)}`)}>
+                <span class="topic-card-num">{topicNumber(n)}</span>
+                <span class="topic-card-title">{nt}</span>
+                {summary && <span class="topic-card-desc">{summary}</span>}
+                {ntp.length > 0 && (
+                  <span class="topic-card-chips">{ntp.map((tp) => <span class="chip">{tp}</span>)}</span>
+                )}
+                <span class="topic-card-meta">
+                  {stats.theorems > 0 && <span>{plural(stats.theorems, t('library.theorem'), t('library.theorems'))}</span>}
+                  {stats.examples > 0 && <span>{plural(stats.examples, t('library.example'), t('library.examples'))}</span>}
+                  <span>{stats.minutes} {t('library.minRead')}</span>
+                  {n.data.language !== lang && <span>{n.data.language}</span>}
+                  {n.data.pdf && <span>pdf</span>}
+                </span>
+              </a>
             </li>
           ))}
         </ul>
       </section>
     ))
+  )}
+  {references.length > 0 && (
+    <section class="section" id="references">
+      <div class="section-header"><h2 class="section-title">{t('library.references')}</h2></div>
+      <ul class="refs">
+        {references.map((book) => {
+          const { authors, title: bookTitle, rest } = bookText(book, lang);
+          return (
+            <li class="refs-item">
+              <span class="refs-key">[{book.key}]</span>
+              <span>{authors}, <cite>{bookTitle}</cite>{rest && `, ${rest}`}.</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   )}
 </Base>

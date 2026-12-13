@@ -11,9 +11,11 @@ import { alternate, langFromPath, ui } from '../i18n';
 interface Props {
   title?: string;
   description?: string;
+  /** wider main column (--containerWide): only the note pages, for their contents + margin */
+  wide?: boolean;
 }
 const lang = langFromPath(Astro.url.pathname);
-const { title, description = site.description[lang] } = Astro.props;
+const { title, description = site.description[lang], wide = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.short}` : `${site.short} · ${site.tagline[lang]}`;
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
@@ -53,7 +55,7 @@ const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
   <body>
     <a href="#main" class="sr-only">{ui[lang]['skip']}</a>
     <Header />
-    <main id="main" class="container">
+    <main id="main" class:list={['container', { 'container-wide': wide }]}>
       <slot />
     </main>
     <Footer />

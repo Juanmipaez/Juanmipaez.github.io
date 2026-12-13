@@ -52,6 +52,20 @@ const subjects = defineCollection({
     order: z.number().default(100),
     pdf: z.string().optional(), // the full notebook, e.g. "/notes/analisis-numerico/analisis-numerico.pdf"
     semester: z.string().optional(), // e.g. "2026-II"
+    // the books the notebook follows, as written in the notebook itself (shown under "References");
+    // `key` is the short name the notes use ("KC"), the same as `cite.key` in scripts/notes/subjects/<id>.json
+    references: z
+      .array(
+        z.object({
+          key: z.string(),
+          authors: z.array(z.string()), // as printed, e.g. "D. Kincaid"
+          title: z.string(),
+          edition: z.number().int().optional(), // 3 → "3.ª ed." / "3rd ed."
+          publisher: z.string().optional(),
+          year: z.number().int().optional(),
+        })
+      )
+      .default([]),
   }),
 });
 
@@ -82,6 +96,7 @@ const notes = defineCollection({
     summaryEn: z.string().optional(),
     summaryEs: z.string().optional(),
     semester: z.string().optional(), // e.g. "2026-II"
+    references: z.array(z.string()).default([]), // generated: what this topic cites, e.g. "KC §3.1–3.4"
     pdf: z.string().optional(), // only if this topic has its own PDF; otherwise the subject's notebook is linked
     tex: z.string().optional(), // link to the .tex source on GitHub, if public
     updated: z.coerce.date().optional(),

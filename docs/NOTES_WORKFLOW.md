@@ -41,9 +41,9 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 | `language`, `semester` | copied to every topic |
 | `macroFiles` | preamble files whose `\newcommand`s pandoc should expand (`\R`, `\norm`…) |
 | `macros` | add or override macros: `{"libro": "[1]{[SC #1]}"}`; `null` removes one |
-| `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain` |
+| `boxes` | environment → `{kind, label, numbered, runIn, args, name, title, src}`; see the defaults at the top of `import.mjs`. `kind` is the CSS class: `formal`, `intuition`, `alert`, `note`, `proof`, `plain`. `src` is the argument that holds a book reference: it is collected, never shown |
 | `dropBoxes` | default boxes to ignore |
-| `srcFormat` | how a box's book reference is shown, `#` = the argument (e.g. `"[KC, #]"`) |
+| `cite` | book citations: `{"key": "KC", "macros": ["libro"], "pattern": "…"}` (or an array, one per book). `macros` are one-argument commands whose argument is a place in the book (`\libro{§3.1, p.~79}`); `pattern` is a regex for citations typed as text, group 1 = the place (default `[KEY, …]`). See *Book references* below |
 | `codeEnvs` | environments shown as code blocks (e.g. `{"consola": "text"}`) |
 | `replace` | `[regex, replacement]` pairs applied to every topic file first |
 | `order` | `{file: number}` overrides for topic numbers (files without a leading number get 90+) |
@@ -53,4 +53,5 @@ The `.tex` is the source of truth. The `.md` files are **generated** by `scripts
 - `\ref`/`\eqref` become links that show the PDF's number. Links to another topic use `/library/<id>/<slug>#label`, and the topic page rewrites them for the Spanish site (`localizeHtml` in `src/data/content.ts`).
 - Labelled equations get `\tag{n}` and an anchor. `align`/`gather` become `aligned`/`gathered`.
 - TikZ pictures are compiled with the notebook's own preamble (`preview` package) and converted to SVG. `\includegraphics` PDFs are converted too. Figures sit on a light "paper" card in both themes (`--figPaper`).
+- **Book references.** Notes have no citations in the text: every `cite` match and every box `src` argument is removed (with the `; `, space or `()` it leaves behind) and summed up per topic in the frontmatter, e.g. `references: ["KC §3.1–3.5"]` (sections from `§3.1` or `Teo. 3.1.2`; pages only for places with no section). The topic page shows it as "based on: KC §3.1–3.5", linked to the subject page, which lists the full books from `references` in `src/content/subjects/<id>.md` (copy them from the notebook's `main.tex`/`.bib`; never fill in what isn't there). Internal links (`\ref`) are not citations and stay.
 - `\paragraph{X}` becomes bold run-in text and `\qedhere` is dropped (the ∎ comes from CSS).

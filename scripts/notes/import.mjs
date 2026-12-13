@@ -53,7 +53,10 @@ const lang = cfg.language ?? 'es';
 //   label: visible name; numbered: uses the shared result counter
 //   args: LaTeX arguments after \begin{env}: 'o' optional [..], 'm' mandatory {..}
 //   name: index of the argument shown as "(…)"; title: index of an argument that replaces the label
-//   src: index of an argument shown as a muted reference (e.g. the book), using cfg.srcFormat
+//   src: index of an argument that holds a book reference ("Teo. 1.1.2, p. 6"); it is not shown,
+//        only collected into the note's `references` (book = the first entry of cfg.cite)
+//   fold: folded box, closed by default: <details class="nb …"><summary>label</summary><div class="nb-body">…
+//         (no JS; the title, or the label, becomes the <summary>)
 const defaultBoxes = {
   definicion: { kind: 'formal', label: 'Definición', numbered: true, args: 'oo', name: 0, src: 1 },
   teorema: { kind: 'formal', label: 'Teorema', numbered: true, args: 'oo', name: 0, src: 1 },
@@ -63,10 +66,21 @@ const defaultBoxes = {
   ejemplo: { kind: 'plain', label: 'Ejemplo', numbered: true, runIn: true, args: 'o', name: 0 },
   observacion: { kind: 'plain', label: 'Observación', numbered: true, runIn: true, args: 'o', name: 0 },
   idea: { kind: 'intuition', label: 'Idea', runIn: true, args: '' },
-  proof: { kind: 'proof', label: 'Prueba', runIn: true, args: 'o', title: 0 },
+  proof: { kind: 'proof', label: 'Prueba', runIn: true, args: 'o', title: 0, fold: true },
 };
 const boxes = { ...defaultBoxes, ...(cfg.boxes ?? {}) };
 for (const k of cfg.dropBoxes ?? []) delete boxes[k];
+
+// Book citations: removed from the text and collected into the note's `references` frontmatter.
+//   cite: { key: "KC", macros: ["libro"], pattern?: "regex" }   (or an array of them, one per book)
+//   macros: one-argument commands whose argument is a place in the book: \libro{§3.1, p.~79}
+//   pattern: citations typed as text; group 1 is the place. Default: "[KEY, …]"
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const cites = [cfg.cite ?? []].flat().map((c) => ({
+  key: c.key,
+  macros: c.macros ?? [],
+  pattern: new RegExp(c.pattern ?? `\\[${escapeRe(c.key)},\\s*([^\\]]+)\\]`, 'g'),
+}));
 
 const work = path.join(process.env.NOTES_WORKDIR ?? path.join(os.tmpdir(), 'juanmi-site-notes'), id);
 const outNotes = path.join(root, 'src/content/notes', id);
@@ -97,6 +111,48 @@ function groupEnd(s, i, open, close) {
     else if (c === close && --depth === 0) return j + 1;
   }
   throw new Error(`unbalanced ${open}${close} near: ${s.slice(i, i + 60)}`);
+}
+
+const roman = (n) => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((acc, [v, r]) => { while (n >= v) { acc += r; n -= v; } return acc; }, '');
+const counterFormats = {
+  arabic: (n) => String(n), roman, Roman: (n) => roman(n).toUpperCase(),
+  alph: (n) => String.fromCharCode(96 + n), Alph: (n) => String.fromCharCode(64 + n),
+};
+
+/**
+ * Rewrites every \begin{enumerate}[label=…] as an itemize whose \items carry
+ * the label as text, wrapped in <div class="nb-labelled"> so CSS can drop the bullets.
+ */
+function labelledLists(s, mark, block) {
+  const openRe = /\\begin\{enumerate\}\s*\[([^\]]*label\s*=[^\]]*)\]/g;
+  for (;;) {
+    const opens = [...s.matchAll(openRe)];
+    if (!opens.length) return s;
+    // the last labelled list in the file has no labelled list inside it, so work back from the end
+    const m = opens[opens.length - 1];
+    const bodyStart = m.index + m[0].length;
+    let depth = 1, i = -1, end = -1;
+    const tok = /\\(begin|end)\{enumerate\}/g;
+    tok.lastIndex = bodyStart;
+    for (let t; (t = tok.exec(s)); ) {
+      depth += t[1] === 'begin' ? 1 : -1;
+      if (depth === 0) { end = t.index; i = tok.lastIndex; break; }
+    }
+    if (end < 0) throw new Error(`unclosed enumerate near: ${s.slice(m.index, m.index + 60)}`);
+    const label = m[1].match(/label\s*=\s*(\{[^}]*\}|[^,]*)/)[1].replace(/^\{|\}$/g, '').trim();
+    let body = s.slice(bodyStart, end), n = 0, d = 0, out = '';
+    // number only this list's own \items (not those of nested itemize/enumerate)
+    for (const part of body.split(/(\\begin\{(?:itemize|enumerate|description)\}|\\end\{(?:itemize|enumerate|description)\}|\\item\b(?:\s*\[[^\]]*\])?)/)) {
+      if (/^\\begin/.test(part)) d++;
+      else if (/^\\end/.test(part)) d--;
+      if (d === 0 && /^\\item\b/.test(part)) {
+        const text = label.replace(/\\(arabic|roman|Roman|alph|Alph)\*/g, (_, f) => counterFormats[f](n + 1));
+        n++;
+        out += `\\item ${mark(`<span class="nb-item-label">${text}</span>`)} `;
+      } else out += part;
+    }
+    s = s.slice(0, m.index) + block('<div class="nb-labelled">') + `\\begin{itemize}${out}\\end{itemize}` + block('</div>') + s.slice(i);
+  }
 }
 
 /** Reads LaTeX arguments (spec like 'oo' or 'mo') starting at i. Returns { values, end }. */
@@ -159,6 +215,105 @@ function plain(t) {
     .replace(/\s+/g, ' ').trim();
 }
 const anchorId = (label) => label.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * Cuts s[a, b) (a citation) and tidies what is left around it: no space before the punctuation
+ * that followed it, no orphan separator ("dar; [KC, …])" → "dar)"), no empty "()".
+ */
+function cutCite(s, a, b) {
+  const before = s.slice(0, a);
+  const ws = before.match(/[ \t~]*(?:\n[ \t~]*)?$/)[0];
+  let prev = before.slice(0, before.length - ws.length);
+  let after = s.slice(b).replace(/^[ \t~]+/, '');
+  // the citation opened a paragraph (or the file): just drop it and the space after it
+  if (prev === '' || /\n[ \t]*$/.test(prev)) return before + after;
+  const next = after[0];
+  if (next !== undefined && !/[.,;:)\]}\n]/.test(next)) return before + after; // a word follows: keep one space
+  if (next === '\n' && !/^\n\s*\n/.test(after)) return before + after; // the sentence goes on next line
+  if (/[;,]$/.test(prev)) prev = prev.slice(0, -1).replace(/[ \t~]+$/, ''); // "a; [KC, …]." → "a."
+  if (/\($/.test(prev) && next === ')') { prev = prev.slice(0, -1).replace(/[ \t~]+$/, ''); after = after.slice(1); } // "()"
+  return prev + after;
+}
+
+/** Removes every configured citation from s. Returns the text and the [key, place] pairs it found. */
+function takeCites(s) {
+  const hits = []; // [start, end, key, place]
+  for (const c of cites) {
+    for (const mac of c.macros) {
+      const re = new RegExp(`\\\\${mac}\\s*\\{`, 'g');
+      for (let m; (m = re.exec(s)); ) {
+        const end = groupEnd(s, m.index + m[0].length - 1, '{', '}');
+        hits.push([m.index, end, c.key, s.slice(m.index + m[0].length, end - 1)]);
+        re.lastIndex = end;
+      }
+    }
+    for (const m of s.matchAll(c.pattern)) hits.push([m.index, m.index + m[0].length, c.key, m[1] ?? '']);
+  }
+  hits.sort((x, y) => y[0] - x[0]); // cut from the end so earlier offsets stay valid
+  const found = [];
+  let floor = Infinity;
+  for (const [a, b, key, place] of hits) {
+    if (b > floor) continue; // overlaps a citation already cut
+    s = cutCite(s, a, b);
+    floor = a;
+    found.unshift([key, place]);
+  }
+  return { s, found };
+}
+
+/**
+ * [key, place] pairs → one line per book, e.g. "KC §3.1–3.4, pp. 319–323".
+ * A place gives its section (§3.1, or Teo./Ej./Prob. 3.1.2 → 3.1); places with no section give pages.
+ */
+function summarizeRefs(found) {
+  const byKey = new Map();
+  for (const [key, place] of found) {
+    if (!byKey.has(key)) byKey.set(key, { secs: new Set(), pages: [], other: new Set() });
+    const r = byKey.get(key);
+    const p = plain(place.replace(/\\S\b\s*/g, '§'));
+    const secs = [];
+    for (const m of p.matchAll(/§\s*(\d+)\.(\d+)(?:\s*[–-]\s*(\d+)\.(\d+))?/g)) {
+      const [, c, a, c2, b] = m.map(Number);
+      if (c2 === c) for (let k = a; k <= b; k++) secs.push(`${c}.${k}`);
+      else secs.push(`${c}.${a}`, ...(c2 ? [`${c2}.${b}`] : []));
+    }
+    for (const m of p.matchAll(/\b(?:Teos?|Ejs?|Probs?|Cor|Lema|Def|Prop|Alg)\.?\s*(\d+)\.(\d+)\.\d+(?:\s*[–-]\s*(\d+)\.(\d+)\.\d+)?/g)) {
+      secs.push(`${m[1]}.${m[2]}`, ...(m[3] ? [`${m[3]}.${m[4]}`] : []));
+    }
+    if (secs.length) { secs.forEach((x) => r.secs.add(x)); continue; }
+    const pp = p.match(/\bpp?\.\s*(\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)/);
+    if (pp) for (const part of pp[1].split(',')) { const [x, y] = part.split(/[–-]/).map(Number); r.pages.push([x, y || x]); }
+    else r.other.add(p); // neither a section nor a page: keep it as written
+  }
+  const out = [];
+  for (const [key, { secs, pages, other }] of byKey) {
+    const parts = [];
+    const sorted = [...secs].map((x) => x.split('.').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const runs = [];
+    for (const [c, k] of sorted) {
+      const run = runs.at(-1);
+      if (run && run.c === c && run.to === k - 1) run.to = k;
+      else runs.push({ c, from: k, to: k });
+    }
+    const secText = runs.flatMap(({ c, from, to }) =>
+      to - from >= 2 ? [`${c}.${from}–${c}.${to}`] : Array.from({ length: to - from + 1 }, (_, i) => `${c}.${from + i}`));
+    if (secText.length) parts.push(`§${secText.join(', ')}`);
+    pages.sort((x, y) => x[0] - y[0]);
+    const merged = [];
+    for (const [x, y] of pages) {
+      const m = merged.at(-1);
+      if (m && x <= m[1] + 1) m[1] = Math.max(m[1], y);
+      else merged.push([x, y]);
+    }
+    if (merged.length) {
+      const one = merged.length === 1 && merged[0][0] === merged[0][1];
+      parts.push(`${one ? 'p.' : 'pp.'} ${merged.map(([x, y]) => (x === y ? x : `${x}–${y}`)).join(', ')}`);
+    }
+    parts.push(...other);
+    out.push(`${key} ${parts.join(', ')}`.trim());
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- 0. tools + work dir
 need('latexmk');
@@ -288,6 +443,10 @@ for (const f of files) {
   // layout-only commands: run-in \paragraph headings become bold, \qedhere goes (the ∎ is CSS)
   s = s.replace(/\\paragraph\*?\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g, '\\textbf{$1}');
   s = s.replace(/\\qedhere\b/g, '');
+  // book citations leave the text; what they cite goes to the frontmatter
+  const taken = takeCites(s);
+  s = taken.s;
+  const refsFound = taken.found;
 
   // title (+ a label right after it: links to it point at the page itself)
   const tm = s.match(sectionRe);
@@ -308,6 +467,11 @@ for (const f of files) {
   for (const env of Object.keys(cfg.codeEnvs ?? {})) {
     s = s.replace(new RegExp(`\\\\begin\\{${env}\\}(\\[[^\\]]*\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g'), (_, _o, body) => `\\begin{verbatim}${body}\\end{verbatim}`);
   }
+
+  // enumerate with a custom label (enumitem's label=(\roman*) …): commonmark only has 1. / 1),
+  // so the list becomes an unmarked one whose items start with the PDF's label ("(ii)"),
+  // which keeps references like "Proposición 5.3(ii)" readable.
+  s = labelledLists(s, mark, block);
 
   // display-math environments → \[ … \] with \tag from the .aux, anchors before them
   s = s.replace(/\\begin\{subequations\}|\\end\{subequations\}/g, '');
@@ -347,8 +511,7 @@ for (const f of files) {
     const b = boxes[env];
     out += s.slice(last, m.index);
     if (which === 'end') {
-      boxStack.pop();
-      out += block('</div>');
+      out += block(boxes[boxStack.pop()]?.fold ? '</div></details>' : '</div>');
       last = m.index + tok.length;
       continue;
     }
@@ -367,13 +530,26 @@ for (const f of files) {
     const classes = [...new Set(['nb', `nb-${b.kind}`, `nb-${env.replace('*', '')}`])].join(' ');
     const idAttr = lab ? ` id="${anchorId(lab[1])}"` : '';
     boxStack.push(env);
+    if (b.fold) {
+      // a plain title goes straight into <summary>; one with math or a \ref needs pandoc, so it gets
+      // its own paragraph inside <summary> (markdown is only parsed between blank lines)
+      const title = (b.title !== undefined && values[b.title]) || b.label;
+      const plainTitle = !/[\\$~{}]/.test(title);
+      const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      out += block(`<details class="${classes}"${idAttr}>`);
+      out += plainTitle ? block(`<summary>${esc(title)}</summary>`) : block('<summary>') + `\n\n${title}\n\n` + block('</summary>');
+      out += block('<div class="nb-body">');
+      if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
+      last = rest;
+      continue;
+    }
     out += block(`<div class="${classes}"${idAttr}>`);
     // the title opens the first paragraph: NBTITLE…NBNAMEEND wraps a "(name)" that pandoc converts
     const dot = b.runIn ? '.' : '';
     const titleHtml = label ? `<span class="nb-title">${titleText}${name ? '' : dot}</span>` : '';
     let head = mark(titleHtml);
     if (name) head += label ? ` NBNAMESTART(${name})${dot}NBNAMEEND` : ` NBTITLESTART${name}${dot}NBTITLEEND`;
-    if (srcArg) head += ` NBSRCSTART${(cfg.srcFormat ?? '[#]').replace('#', srcArg)}NBSRCEND`;
+    if (srcArg && cites.length) refsFound.push([cites[0].key, srcArg]);
     out += `${head}${b.runIn ? ' ' : '\n\n'}`;
     last = rest;
   }
@@ -411,11 +587,10 @@ for (const f of files) {
   let md = p.stdout;
   md = md.replace(/NBNAMESTART([\s\S]*?)NBNAMEEND/g, '<span class="nb-name">$1</span>');
   md = md.replace(/NBTITLESTART([\s\S]*?)NBTITLEEND/g, '<span class="nb-title">$1</span>');
-  md = md.replace(/NBSRCSTART([\s\S]*?)NBSRCEND/g, '<span class="nb-src">$1</span>');
   md = md.replace(/NBMARK(\d+)X/g, (_, n) => markers[+n]);
   md = md.replace(/^(\s*)<span class="nb-title"><\/span>\s*/gm, '$1');
   md = md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
-  const leftovers = md.match(/NB(MARK|NAME|TITLE|SRC)[A-Z0-9]*/g);
+  const leftovers = md.match(/NB(MARK|NAME|TITLE)[A-Z0-9]*/g);
   if (leftovers) report.warnings.push(`${f.name}: unreplaced markers ${[...new Set(leftovers)].join(', ')}`);
 
   // ---- frontmatter (keep translations written by hand)
@@ -426,6 +601,7 @@ for (const f of files) {
     for (const line of old.split('\n')) if (/^(titleEn|titleEs|topicsEn|topicsEs|partEn|partEs|summary|summaryEn|summaryEs):/.test(line)) keep.push(line);
   }
   const q = JSON.stringify;
+  const references = summarizeRefs(refsFound);
   const fm = [
     '---',
     `# Generated by scripts/notes/import.mjs from ${path.relative(path.join(os.homedir(), 'Universidad'), f.sourceFile)}.`,
@@ -438,6 +614,7 @@ for (const f of files) {
     `language: ${lang}`,
     ...(cfg.semester ? [`semester: ${q(cfg.semester)}`] : []),
     `updated: ${fs.statSync(f.sourceFile).mtime.toISOString().slice(0, 10)}`,
+    ...(references.length ? [`references: ${q(references)}`] : []),
     ...keep,
     'draft: false',
     '---',
@@ -445,7 +622,7 @@ for (const f of files) {
   ].join('\n');
   fs.writeFileSync(outFile, fm + md);
   written.add(`${f.slug}.md`);
-  console.log(`  ✓ ${f.number.padStart(2)} ${f.slug}.md  (${topics.length} topics, ${figN} figures)`);
+  console.log(`  ✓ ${f.number.padStart(2)} ${f.slug}.md  (${topics.length} topics, ${figN} figures, ${refsFound.length} citations → ${references.join('; ') || 'none'})`);
 }
 
 // ---------------------------------------------------------------- 5. figures → SVG
