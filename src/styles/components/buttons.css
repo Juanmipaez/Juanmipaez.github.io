@@ -7,7 +7,6 @@
   border: 1px solid transparent;
   transition: color .18s ease, border-color .18s ease, background-color .18s ease;
 }
-.icon-btn:hover { color: var(--ink); border-color: var(--rule); background: var(--figBg); }
 
 .pill-btn {
   font-family: var(--fontMono); font-size: 12px; line-height: 1;
@@ -16,5 +15,15 @@
   display: inline-flex; align-items: center; gap: 6px;
   transition: border-color .18s ease, color .18s ease, background-color .18s ease;
 }
-.pill-btn:hover { border-color: var(--accent); color: var(--accent); }
 .kbd { font-size: 11px; color: var(--muted); padding: 1px 4px; border-radius: 4px; border: 1px solid var(--rule); }
+
+/* Hover looks only where there is a real pointer: on touch screens a tap would
+   leave the button stuck in its hover state (e.g. the theme toggle). */
+@media (hover: hover) {
+  .icon-btn:hover { color: var(--ink); border-color: var(--rule); background: var(--figBg); }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+}
+/* No keyboard shortcut to show on touch devices. */
+@media (hover: none) {
+  .kbd { display: none; }
+}
