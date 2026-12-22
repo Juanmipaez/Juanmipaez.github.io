@@ -25,8 +25,8 @@ Markup, CSS and JS are separate: `.astro` files hold markup only, styles live in
 | Name, email, links, experience (es + en) | `src/data/site.ts` (single source of truth) |
 | UI strings (both languages), URL helpers | `src/i18n/ui.ts`, `src/i18n/index.ts` |
 | Pages (one file builds `/x` and `/es/x`) | `src/pages/[...lang]/` |
-| Page shell (head, header, footer, search, switch) | `src/layouts/Base.astro` |
-| Components on every page | `src/components/layout/` (Header, Footer, Search, LangSwitch) |
+| Page shell (head, header, footer, search) | `src/layouts/Base.astro` |
+| Components on every page | `src/components/layout/` (Header, Footer, Search) |
 | Hero (terminal intro → torus/Möbius, ASCII torus) | `src/components/home/Hero.astro` + `src/scripts/hero.ts` + `src/styles/components/hero.css` |
 | Small building blocks | `src/components/ui/` (Icon, ProjectRow, SubjectRow, SubjectCard) |
 | Design tokens (both themes) | `src/styles/tokens.css` |

@@ -1,16 +1,20 @@
 ---
-// Sticky site header: brand, main navigation, social icons, ⌘K search button, theme toggle.
-// At 900px and below the navigation + social icons fold into a menu panel opened by the ☰ button.
-// Styles: styles/layout/header.css · Behavior: scripts/theme.ts, scripts/mobile-menu.ts
+// Sticky site header: brand, main navigation, social icons, ⌘K search button, language link, theme toggle.
+// At 900px and below the navigation + social icons + language link fold into a menu panel opened by the ☰ button.
+// Styles: styles/layout/header.css · Behavior: scripts/theme.ts, scripts/mobile-menu.ts, scripts/lang-switch.ts
 import '../../styles/layout/header.css';
 import Icon from '../ui/Icon.astro';
 import { site, nav } from '../../data/site';
-import { href, langFromPath, stripLang, useT } from '../../i18n';
+import { alternate, href, langFromPath, stripLang, ui, useT } from '../../i18n';
 
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
 const path = stripLang(Astro.url.pathname).replace(/\/$/, '') || '/';
 const isCurrent = (p: string) => path === p || path.startsWith(p + '/');
+
+// Link to this same page in the other language (its label is written in that language).
+const other = lang === 'en' ? 'es' : 'en';
+const otherHref = alternate(Astro.url.pathname, other);
 ---
 <header class="site-header" data-site-header>
   <div class="container header-inner">
@@ -23,14 +27,12 @@ const isCurrent = (p: string) => path === p || path.startsWith(p + '/');
       <!-- Desktop: shown inline. Mobile: the panel the ☰ button opens. -->
       <div class="menu-panel" id="site-menu">
         <nav class="nav-links" aria-label={t('nav.main')}>
-          {nav.map((item) =>
-            item.href ? (
-              <a href={href(lang, item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{t(item.key)}</a>
-            ) : (
-              <span class="nav-soon" title={t('nav.soonTitle')}>{t(item.key)} ({t('nav.soon')})</span>
-            )
-          )}
+          {nav.map((item) => (
+            <a href={href(lang, item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{t(item.key)}</a>
+          ))}
         </nav>
+        <!-- Compact header only (≤ 900px with JS): the language link as a row of the ☰ panel. -->
+        <a class="lang-link lang-link-panel" href={otherHref} hreflang={other} lang={other} data-lang-link>{ui[other]['lang.name']}</a>
         <div class="header-social">
           <a class="icon-btn" href={site.links.github} aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">
             <Icon name="github" />
@@ -47,6 +49,7 @@ const isCurrent = (p: string) => path === p || path.startsWith(p + '/');
           <span class="search-label">{t('header.search')}</span>
           <span class="kbd">⌘K</span>
         </button>
+        <a class="lang-link lang-link-bar" href={otherHref} hreflang={other} lang={other} aria-label={ui[other]['lang.name']} title={ui[other]['lang.name']} data-lang-link>{ui[other]['lang.code']}</a>
         <button type="button" class="icon-btn" data-theme-toggle aria-label={t('header.theme')} title={t('header.themeTitle')}>
           <span data-theme-icon="terminal"><Icon name="terminal" size={17} /></span>
           <span data-theme-icon="paper" hidden><Icon name="sun" size={17} /></span>
@@ -63,4 +66,5 @@ const isCurrent = (p: string) => path === p || path.startsWith(p + '/');
 <script>
   import '../../scripts/theme';
   import '../../scripts/mobile-menu';
+  import '../../scripts/lang-switch';
 </script>

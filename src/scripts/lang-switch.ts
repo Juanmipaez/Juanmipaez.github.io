@@ -1,5 +1,5 @@
 /**
- * Language switch (components/layout/LangSwitch.astro).
+ * Language link in the header (components/layout/Header.astro).
  * The links already point to the same page in the other language;
  * this only carries the #hash over, e.g. /about#contact → /es/about#contact.
  */

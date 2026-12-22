@@ -20,7 +20,8 @@ const es = {
   'skip': 'Saltar al contenido',
   'footer.aria': 'Contacto y perfiles',
   'footer.cv': 'cv',
-  'lang.switch': 'Idioma',
+  'lang.name': 'Español',
+  'lang.code': 'ES',
 
   // home
   'home.projects': 'proyectos',
@@ -150,7 +151,8 @@ const en: Record<Keys, string> = {
   'skip': 'Skip to content',
   'footer.aria': 'Contact and profiles',
   'footer.cv': 'cv',
-  'lang.switch': 'Language',
+  'lang.name': 'English',
+  'lang.code': 'EN',
 
   'home.projects': 'projects',
   'home.allProjects': 'all projects →',

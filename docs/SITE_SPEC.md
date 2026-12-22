@@ -19,8 +19,7 @@ It covers three things: **projects** (in progress and finished), a **library** o
 ```
 Every page exists in English (default, at the paths above) and Spanish (same paths under `/es`).
 At 900px and below, the navigation and social links fold into a ☰ menu panel; search and the theme toggle stay in the bar.
-Navigation: `proyectos · biblioteca · escritos (pronto) · sobre mí` (English: `projects · library · writing (soon) · about`), GitHub/LinkedIn icons, ⌘K search and a theme toggle.
-A floating `ES | EN` switch in the bottom-right corner links to the same page in the other language.
+Navigation: `proyectos · biblioteca · sobre mí` (English: `projects · library · about`), GitHub/LinkedIn icons, ⌘K search, a plain mono `ES`/`EN` link to the same page in the other language, and a theme toggle. At 900px and below the links (and the language link) fold into the ☰ panel.
 The footer on every page has GitHub, LinkedIn, CV (in the page's language, downloads on click) and email.
 
 ## Hero

@@ -34,10 +34,10 @@ export const site = {
 };
 
 // Paths are the same in both languages; labels come from src/i18n/ui.ts.
+// (`nav.writing` strings stay in ui.ts for when /writing exists.)
 export const nav = [
   { key: 'nav.projects', href: '/projects' },
   { key: 'nav.library', href: '/library' },
-  { key: 'nav.writing', href: null, soon: true },
   { key: 'nav.about', href: '/about' },
 ] as const;
 
