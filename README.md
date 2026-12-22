@@ -20,7 +20,7 @@ Markup, styles and behavior live in separate files: `.astro` components hold onl
 src/
 ├── pages/                    one file per route
 │   ├── [...lang]/            each page builds twice: /x (Spanish) and /en/x (English)
-│   │   ├── index.astro       home: hero, "now", featured projects, library
+│   │   ├── index.astro       home: hero, featured projects, library
 │   │   ├── about.astro
 │   │   ├── projects/         list + [slug] detail page
 │   │   └── library/          subjects → [subject] → [note]

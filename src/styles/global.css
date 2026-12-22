@@ -8,13 +8,12 @@
      components/layout/Header.astro     → styles/layout/header.css
      components/layout/Footer.astro     → styles/layout/footer.css
      components/layout/Search.astro     → styles/components/search.css
-     components/layout/LangSwitch.astro → styles/components/lang-switch.css
    ========================================================================== */
 @import './tokens.css';            /* colors, fonts, sizes for both themes  */
 @import './base.css';              /* reset, typography, focus, utilities   */
 @import './layout/page.css';       /* page head, sections, facts, notices   */
 @import './components/buttons.css';/* .icon-btn, .pill-btn, .kbd            */
 @import './components/rows.css';   /* list rows + status chips              */
-@import './components/cards.css';  /* subject cards + "now" list            */
+@import './components/cards.css';  /* subject cards (/library)              */
 @import './components/prose.css';  /* Markdown / KaTeX content              */
 @import './components/notes.css';  /* library topic pages: boxes, toc, pager */

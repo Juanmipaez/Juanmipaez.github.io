@@ -10,6 +10,4 @@ summary: Un gestor de finanzas personales, mi alternativa gratuita a Wallet. Cua
 
 Una aplicación web de presupuesto pensada principalmente para iPhone (y escritorio), con inicio de sesión para que mis amigos también la puedan usar.
 
-## Estado
-
-TODO
+<!-- TODO(juanmi): ## Estado: en qué va la app. -->

@@ -1,5 +1,5 @@
 ---
-title: KNN_Parallel
+title: Parallel KNN
 summary: A k-nearest neighbors classifier with parallelized distance computation.
 status: building
 stack: [Python, NumPy, Jupyter]
@@ -10,10 +10,5 @@ order: 2
 
 <!-- TODO(juanmi): turn the notebook into a script/package, add benchmarks. -->
 
-## What it is
-
-TODO: one paragraph.
-
-## Results
-
-TODO: speedup vs. number of cores, on which dataset, with a chart.
+<!-- TODO(juanmi): ## What it is: one paragraph. -->
+<!-- TODO(juanmi): ## Results: speedup vs. number of cores, on which dataset, with a chart. -->

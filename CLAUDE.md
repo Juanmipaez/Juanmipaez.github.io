@@ -22,13 +22,13 @@ Markup, CSS and JS are separate: `.astro` files hold markup only, styles live in
 
 | What | Where |
 |---|---|
-| Name, email, links, "now" list, experience (es + en) | `src/data/site.ts` (single source of truth) |
+| Name, email, links, experience (es + en) | `src/data/site.ts` (single source of truth) |
 | UI strings (both languages), URL helpers | `src/i18n/ui.ts`, `src/i18n/index.ts` |
 | Pages (one file builds `/x` and `/es/x`) | `src/pages/[...lang]/` |
-| Page shell (head, header, footer, search, switch) | `src/layouts/Base.astro` |
-| Components on every page | `src/components/layout/` (Header, Footer, Search, LangSwitch) |
+| Page shell (head, header, footer, search) | `src/layouts/Base.astro` |
+| Components on every page | `src/components/layout/` (Header, Footer, Search) |
 | Hero (terminal intro → torus/Möbius, ASCII torus) | `src/components/home/Hero.astro` + `src/scripts/hero.ts` + `src/styles/components/hero.css` |
-| Small building blocks | `src/components/ui/` (Icon, ProjectRow, SubjectCard) |
+| Small building blocks | `src/components/ui/` (Icon, ProjectRow, SubjectRow, SubjectCard) |
 | Design tokens (both themes) | `src/styles/tokens.css` |
 | Shared CSS (base, page layout, rows, cards, prose, buttons) | `src/styles/global.css` imports them in order |
 | Browser scripts (theme toggle, ⌘K search, language switch, ☰ menu ≤ 900px, note page: reading level + current section) | `src/scripts/` |
@@ -50,7 +50,7 @@ Markup, CSS and JS are separate: `.astro` files hold markup only, styles live in
 7. **Two languages.** English is the default at `/`, Spanish lives at `/es/`. URLs are the same in both (`/projects` ↔ `/es/projects`); only the link text changes. Every UI string goes in `src/i18n/ui.ts` (both languages, never hard-coded in a page), and every internal link goes through `href(lang, path)`. Project **names** stay in English. Notes keep their body and PDF in the original language (mostly Spanish); only their title and topics are translated.
 
 ## Design in one paragraph
-"A LaTeX paper that became a website." Warm paper background (`--bg #F3EFE6`), serif body (Source Serif 4), monospace (JetBrains Mono) for nav, labels, dates and metadata. Green accent (`--accent`) for links and active states, burnt orange (`--accent2`) for status/kicker labels. A second "terminal" theme (dark, green, all-monospace) is toggled from the header and saved in localStorage. Lists over cards: rows with a title, a one-line description and mono metadata on the right. Cards only for library subjects and the "now" items.
+"A LaTeX paper that became a website." Warm paper background (`--bg #F3EFE6`), serif body (Source Serif 4), monospace (JetBrains Mono) for nav, labels, dates and metadata. Green accent (`--accent`) for links and active states, burnt orange (`--accent2`) for status/kicker labels. A second "terminal" theme (dark, green, all-monospace) is toggled from the header and saved in localStorage. Lists over cards: rows with a title, a one-line description and mono metadata on the right. Cards only for library subjects on `/library`.
 
 ## Adding content
 - **Project:** copy an existing file in `src/content/projects/`, then fill the frontmatter (`status: building | done | archived`, `featured: true` to show it on the home page). The body sections are *What it is*, *My part*, *How to run*, *Results*.

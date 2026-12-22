@@ -32,7 +32,15 @@ const { Content } = await renderProject(project, lang);
     {role && <p class="page-note"><strong>{t('projects.myPart')}</strong> {role}</p>}
   </header>
   {!translated && <p class="empty notice">{t('projects.untranslated')}</p>}
-  <article class="prose" lang={translated ? lang : 'en'}>
+  <article
+    class="prose project-body"
+    lang={translated ? lang : 'en'}
+    data-code-copy={t('code.copy')}
+    data-code-copied={t('code.copied')}
+    data-code-copy-aria={t('code.copyAria')}
+  >
     <Content />
   </article>
 </Base>
+
+<script>import '../../../scripts/code-copy';</script>

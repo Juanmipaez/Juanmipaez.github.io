@@ -5,9 +5,36 @@
 .prose h2 { font-size: 1.3rem; margin: 2em 0 .5em; }
 .prose h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
 .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.prose code { font-family: var(--fontMono); font-size: .88em; background: var(--figBg); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
-.prose pre { background: var(--termBg); color: var(--termInk); padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; font-size: 13px; }
-.prose pre code { background: none; border: none; padding: 0; }
+.prose code { font-family: var(--fontMono); font-size: .88em; background: var(--figBg); border: 1px solid var(--rule); border-radius: 2px; padding: 0 4px; }
+/* code blocks: paper in the paper theme. Shiki writes its colors inline as var(--astro-code-*) (tokens.css) */
+.prose pre {
+  margin: 1.2em 0; padding: 12px 14px; overflow-x: auto;
+  background: var(--figBg); color: var(--ink); border: 1px solid var(--rule); border-radius: 2px;
+  font-family: var(--fontMono); font-size: 13px; line-height: 1.55; tab-size: 4;
+}
+.prose pre code { font-size: inherit; background: none; border: none; padding: 0; }
+
+/* copy button, added by scripts/code-copy.ts (project pages): the wrapper keeps it fixed while the code scrolls */
+.prose .code-block { position: relative; margin: 1.2em 0; }
+.prose .code-block > pre { margin: 0; padding-right: 64px; }
+.prose .code-copy {
+  position: absolute; top: 6px; right: 6px;
+  font-family: var(--fontMono); font-size: 11px; line-height: 1; padding: 5px 7px;
+  color: var(--muted); background: var(--figBg); border: 1px solid var(--rule); border-radius: 2px;
+  transition: color .15s ease, border-color .15s ease;
+}
+.prose .code-copy:hover, .prose .code-copy:focus-visible { color: var(--accent); border-color: var(--accent); }
+.prose .code-copy[data-copied] { color: var(--accent); }
+
+/* figures in project write-ups (.project-body; notes number their own): <figure><img …><figcaption>…</figcaption></figure>, numbered "Fig. 1 — …" */
+.project-body { counter-reset: fig; }
+.project-body figure { margin: 1.4em 0; }
+.project-body figure img { display: block; margin: 0 auto; }
+.project-body figure figcaption { margin-top: 8px; font-size: .9rem; color: var(--muted); }
+.project-body figure figcaption::before {
+  counter-increment: fig; content: 'Fig. ' counter(fig) ' — ';
+  font-family: var(--fontMono); font-size: .8rem; color: var(--ink);
+}
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 /* per-row \tag (align): the tag sits at right: 0, so KaTeX's -2px margin on its stacked rows pushes them past the edge (scrollbar) */

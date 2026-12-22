@@ -11,5 +11,7 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],
+    // Code colors come from the --astro-code-* variables in src/styles/tokens.css (both themes).
+    shikiConfig: { theme: 'css-variables' },
   },
 });

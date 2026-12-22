@@ -8,7 +8,7 @@
   --muted: #5E5A52;
   --rule: #D9D3C6;
   --accent: #0A7A3F;   /* links, highlights, boundary v = +1 */
-  --accent2: #B4500F;  /* secondary highlight, boundary v = -1 */
+  --accent2: #A84A0E;  /* status only (chips) + boundary v = -1; 5.0:1 on --bg */
   --figBg: #F8F5EE;    /* cards, buttons, figure backgrounds */
   --figPaper: #FFFDF8;    /* LaTeX figures (black ink): light in both themes */
   --figPaperInk: #4A463F; /* captions on --figPaper */
@@ -19,6 +19,9 @@
   --termInk: #E3E8DF;
   --termMuted: #939E8F;
   --termAccent: #4ADE80;
+  --termDotRed: #EF4444;    /* window buttons on the terminal card */
+  --termDotAmber: #F59E0B;
+  --termDotGreen: #22C55E;
 
   --fontBody: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
   --fontMono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -26,7 +29,20 @@
   --containerMax: 1040px;
   --containerWide: 1240px; /* note pages only: contents + body + margin */
   --radius: 8px;
-  --themeTransition: background-color .28s ease, color .28s ease, border-color .28s ease;
+  --themeTransition: background-color .2s ease, color .2s ease, border-color .2s ease;
+
+  /* Code blocks (Shiki's css-variables theme, see astro.config.mjs): calm, mostly ink */
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--figBg);
+  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-function: var(--ink);
+  --astro-code-token-constant: var(--ink);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-string: var(--muted);
+  --astro-code-token-string-expression: var(--muted);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-link: var(--accent);
   color-scheme: light;
 }
 

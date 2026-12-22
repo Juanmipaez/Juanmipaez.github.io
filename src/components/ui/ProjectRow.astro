@@ -5,16 +5,25 @@ import { href, useT, type Lang } from '../../i18n';
 interface Props { project: CollectionEntry<'projects'>; lang: Lang; }
 const { project, lang } = Astro.props;
 const t = useT(lang);
-const { status, stack } = project.data;
+const { status, stack, repo, updated } = project.data;
 const { title, summary } = await projectText(project, lang);
+// "github.com/Juanmipaez/KNN_Parallel": the repo URL without the scheme or a trailing slash
+const repoPath = repo?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+// "dec 2026" / "dic 2026"; UTC so a date like 2026-12-01 doesn't slip to the previous month
+const month = updated
+  ? new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .format(updated).replace('.', '').replace(' de ', ' ').toLowerCase()
+  : undefined;
 ---
 <li class="row">
   <div>
     <a class="row-title" href={href(lang, `/projects/${project.id}`)}>{title}</a>
     <p class="row-desc">{summary}</p>
+    {repo && <a class="row-repo" href={repo} target="_blank" rel="noopener noreferrer">{repoPath} ↗</a>}
   </div>
   <div class="row-meta">
     {stack.length > 0 && <span>{stack.join(' · ')}</span>}
+    {month && <time datetime={updated!.toISOString().slice(0, 10)}>{t('projects.updated')} {month}</time>}
     <span class="chip" data-status={status}>{t(`status.${status}`)}</span>
   </div>
 </li>

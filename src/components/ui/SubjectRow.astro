@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { subjectText } from '../../data/content';
+import { href, useT, type Lang } from '../../i18n';
+interface Props { subject: CollectionEntry<'subjects'>; count: number; lang: Lang; }
+const { subject, count, lang } = Astro.props;
+const t = useT(lang);
+const { title } = subjectText(subject, lang);
+---
+<li class="row">
+  <a class="row-title" href={href(lang, `/library/${subject.id}`)}>{title}</a>
+  <span class="row-meta">{subject.data.area === 'math' ? 'math' : 'cs'} · {count} {count === 1 ? t('library.note') : t('library.notes')}</span>
+</li>

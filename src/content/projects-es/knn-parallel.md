@@ -5,10 +5,5 @@ summary: Un clasificador de k vecinos más cercanos con el cálculo de distancia
 
 <!-- TODO(juanmi): convertir el notebook en un script/paquete, agregar benchmarks. -->
 
-## Qué es
-
-TODO: un párrafo.
-
-## Resultados
-
-TODO: aceleración (speedup) según el número de núcleos, con qué conjunto de datos, con una gráfica.
+<!-- TODO(juanmi): ## Qué es: un párrafo. -->
+<!-- TODO(juanmi): ## Resultados: aceleración (speedup) según el número de núcleos, con qué conjunto de datos, con una gráfica. -->

@@ -34,7 +34,7 @@ const MODES: Record<Mode, { badge: string; cmd: string; output: string; caption:
     cmd: './shader --ascii torus',
     output: 'z-buffer 62x28 · scanline active',
     caption: 'wireframe | ascii shading',
-    action: 'sweep / split',
+    action: 'sweep ↔ split',
   },
 };
 
@@ -107,7 +107,7 @@ export function initHero(root: HTMLElement) {
       muted: v('--muted', '#5E5A52'),
       rule: v('--rule', '#D9D3C6'),
       accent: v('--accent', '#0A7A3F'),
-      accent2: v('--accent2', '#B4500F'),
+      accent2: v('--accent2', '#A84A0E'),
     };
   }
   window.addEventListener('themechange', () => {

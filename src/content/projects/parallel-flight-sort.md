@@ -20,6 +20,4 @@ The CUDA version uses CREW sort.
 
 Data preprocessing and the sequential Python and C versions.
 
-## Results
-
-TODO: dataset size, timings (sequential vs. CUDA), a chart.
+<!-- TODO(juanmi): ## Results: dataset size, timings (sequential vs. CUDA), a chart. -->

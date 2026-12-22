@@ -8,6 +8,7 @@ import { href, useT, type Lang } from '../../i18n';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = useT(lang);
+const cv = site.cv[lang];
 // Strings the animation script shows (captions, buttons, canvas label).
 const heroStrings = {
   cap1: t('hero.cap1'), act1: t('hero.act1'),
@@ -26,6 +27,7 @@ const heroStrings = {
       <a href={href(lang, '/projects')}>{t('nav.projects')} →</a>
       <a href={href(lang, '/library')}>{t('nav.library')} →</a>
       <a href={href(lang, '/about')}>{t('hero.aboutLink')}</a>
+      <a href={cv} download={cv.split('/').pop()}>{t('hero.cv')}</a>
     </div>
   </div>
 
@@ -45,23 +47,21 @@ const heroStrings = {
         </div>
       </div>
 
-      <div class="hud" data-hud>
-        <span class="hud-caption" data-caption></span>
-        <button type="button" class="hud-btn" data-action>{t('hero.act1')}</button>
-      </div>
+      <!-- Hint for screen readers; hero.ts updates it per mode. -->
+      <span class="sr-only" data-caption></span>
     </div>
 
-    <div class="modes" role="tablist" aria-label={t('hero.modes')}>
-      <button type="button" class="mode active" role="tab" aria-selected="true" data-mode="mobius">
-        <span>{t('hero.mode1')}</span><span class="dot" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="mode" role="tab" aria-selected="false" data-mode="ascii">
-        <span>{t('hero.mode2')}</span><span class="dot" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="modes-foot">
-      <span>{t('hero.drag')}</span>
-      <button type="button" class="replay" data-replay>{t('hero.replay')}</button>
+    <!-- Figure caption: modes (tabs) on the left, actions on the right. -->
+    <div class="figcap">
+      <span class="figcap-label">{t('hero.fig')}</span>
+      <div class="figcap-modes" role="tablist" aria-label={t('hero.modes')}>
+        <button type="button" class="mode active" role="tab" aria-selected="true" data-mode="mobius">{t('hero.mode1')}</button>
+        <button type="button" class="mode" role="tab" aria-selected="false" data-mode="ascii">{t('hero.mode2')}</button>
+      </div>
+      <span class="figcap-actions">
+        <span class="hud" data-hud><button type="button" class="figcap-btn" data-action>{t('hero.act1')}</button></span>
+        <button type="button" class="figcap-btn" data-replay>{t('hero.replay')}</button>
+      </span>
     </div>
   </div>
 </section>
