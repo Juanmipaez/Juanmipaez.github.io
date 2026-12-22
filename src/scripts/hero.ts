@@ -34,7 +34,7 @@ const MODES: Record<Mode, { badge: string; cmd: string; output: string; caption:
     cmd: './shader --ascii torus',
     output: 'z-buffer 62x28 · scanline active',
     caption: 'wireframe | ascii shading',
-    action: 'sweep / split',
+    action: 'sweep ↔ split',
   },
 };
 
