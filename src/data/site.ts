@@ -41,28 +41,6 @@ export const nav = [
   { key: 'nav.about', href: '/about' },
 ] as const;
 
-// "now" list on the home page. Keep it to 3 short, true lines.
-export const now: { label: L10n; text: L10n }[] = [
-  {
-    label: { es: 'enseñando', en: 'teaching' },
-    text: { es: 'Monitor de Álgebra Lineal en la UNAL.', en: 'Linear Algebra teaching assistant at UNAL.' },
-  },
-  {
-    label: { es: 'construyendo', en: 'building' },
-    text: {
-      es: 'Un ordenamiento paralelo de datos de retrasos de vuelos (Python, C, CUDA) y mi propia app de presupuesto.',
-      en: 'A parallel sort of flight-delay data (Python, C, CUDA) and my own budgeting app.',
-    },
-  },
-  {
-    label: { es: 'organizando', en: 'organizing' },
-    text: {
-      es: 'Mis apuntes de clase, escritos en LaTeX, en la biblioteca de este sitio.',
-      en: 'My course notes, written in LaTeX, into the library on this site.',
-    },
-  },
-];
-
 export const experience: { role: L10n; org: string; period: L10n; note?: L10n }[] = [
   {
     // TODO(juanmi): confirm the official Spanish title ("Monitor", "Estudiante auxiliar", …).

@@ -6,7 +6,7 @@ It covers three things: **projects** (in progress and finished), a **library** o
 
 ## Site map
 ```
-/                         hero (terminal intro → animation) · now · featured projects · library subjects
+/                         hero (terminal intro → animation) · featured projects · library subjects with notes (rows)
 /projects                 grouped: building now / finished / archive
 /projects/[slug]          title, summary, status, stack, my part, links; body = README-style write-up
 /library                  subjects grouped by area (mathematics / computer science), note counts

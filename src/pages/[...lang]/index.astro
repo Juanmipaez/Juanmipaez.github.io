@@ -2,8 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/home/Hero.astro';
 import ProjectRow from '../../components/ui/ProjectRow.astro';
-import SubjectCard from '../../components/ui/SubjectCard.astro';
-import { now } from '../../data/site';
+import SubjectRow from '../../components/ui/SubjectRow.astro';
 import { getProjects, getSubjects, noteCounts } from '../../data/content';
 import { href, langFromParam, langPaths, useT } from '../../i18n';
 
@@ -12,23 +11,12 @@ const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
 
 const featured = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
-const subjects = await getSubjects();
 const counts = await noteCounts();
+// Only subjects that already have notes; the rest ("soon") are listed on /library.
+const subjects = (await getSubjects()).filter((s) => (counts[s.id] ?? 0) > 0);
 ---
 <Base>
   <Hero lang={lang} />
-
-  <section class="section" aria-labelledby="now-title">
-    <div class="section-header">
-      <h2 id="now-title" class="section-title">{t('home.now')}</h2>
-      <span class="section-sub">{t('home.nowDate')}</span>
-    </div>
-    <ul class="now-list">
-      {now.map((n) => (
-        <li><span class="now-label">{n.label[lang]}</span><p>{n.text[lang]}</p></li>
-      ))}
-    </ul>
-  </section>
 
   <section class="section" aria-labelledby="projects-title">
     <div class="section-header">
@@ -45,8 +33,8 @@ const counts = await noteCounts();
       <h2 id="library-title" class="section-title">{t('home.library')}</h2>
       <a class="section-more" href={href(lang, '/library')}>{t('home.openLibrary')}</a>
     </div>
-    <div class="grid-cards">
-      {subjects.map((s) => <SubjectCard subject={s} count={counts[s.id] ?? 0} lang={lang} />)}
-    </div>
+    <ul class="rows">
+      {subjects.map((s) => <SubjectRow subject={s} count={counts[s.id]} lang={lang} />)}
+    </ul>
   </section>
 </Base>

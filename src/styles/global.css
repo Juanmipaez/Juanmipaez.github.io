@@ -15,6 +15,6 @@
 @import './layout/page.css';       /* page head, sections, facts, notices   */
 @import './components/buttons.css';/* .icon-btn, .pill-btn, .kbd            */
 @import './components/rows.css';   /* list rows + status chips              */
-@import './components/cards.css';  /* subject cards + "now" list            */
+@import './components/cards.css';  /* subject cards (/library)              */
 @import './components/prose.css';  /* Markdown / KaTeX content              */
 @import './components/notes.css';  /* library topic pages: boxes, toc, pager */

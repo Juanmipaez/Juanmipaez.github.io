@@ -23,8 +23,6 @@ const es = {
   'lang.switch': 'Idioma',
 
   // home
-  'home.now': 'ahora',
-  'home.nowDate': 'nov 2026',
   'home.projects': 'proyectos',
   'home.allProjects': 'todos los proyectos →',
   'home.library': 'biblioteca',
@@ -154,8 +152,6 @@ const en: Record<Keys, string> = {
   'footer.cv': 'cv',
   'lang.switch': 'Language',
 
-  'home.now': 'now',
-  'home.nowDate': 'nov 2026',
   'home.projects': 'projects',
   'home.allProjects': 'all projects →',
   'home.library': 'library',
