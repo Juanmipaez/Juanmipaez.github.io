@@ -118,7 +118,7 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 .note-body .nb-labelled > ul > li > :first-child > .nb-item-label:first-child,
 .note-body .nb-labelled > ul > li > .nb-item-label:first-child { display: inline-block; width: 2.2em; margin-left: -2.2em; }
 
-/* pseudocode and console blocks keep the terminal look from prose.css */
+/* pseudocode and console blocks use the code-block look from prose.css */
 .note-body pre.pseudo { white-space: pre; line-height: 1.5; }
 
 /* pseudocode boxes (\PL{level}{text}): one numbered line per <div class="nb-pl nb-pl-<level>">.

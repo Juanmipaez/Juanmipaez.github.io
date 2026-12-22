@@ -13,6 +13,4 @@ order: 3
 
 A budgeting web app built mainly for iPhone (and desktop), with sign-in so friends can use it too.
 
-## Status
-
-TODO
+<!-- TODO(juanmi): ## Status: where the app is at. -->

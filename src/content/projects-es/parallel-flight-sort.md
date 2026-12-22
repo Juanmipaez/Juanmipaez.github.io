@@ -15,6 +15,4 @@ La versión en CUDA usa CREW sort.
 
 Preprocesamiento de datos y las versiones secuenciales en Python y C.
 
-## Resultados
-
-TODO: tamaño del conjunto de datos, tiempos (secuencial vs. CUDA), una gráfica.
+<!-- TODO(juanmi): ## Resultados: tamaño del conjunto de datos, tiempos (secuencial vs. CUDA), una gráfica. -->
