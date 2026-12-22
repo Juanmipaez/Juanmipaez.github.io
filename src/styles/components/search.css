@@ -4,9 +4,8 @@
 .search-dialog {
   width: min(560px, calc(100% - 32px)); margin: 72px auto auto; padding: 0;
   background: var(--figBg); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
 }
-.search-dialog::backdrop { background: rgba(10, 12, 9, .55); backdrop-filter: blur(3px); }
+.search-dialog::backdrop { background: color-mix(in srgb, var(--termBg) 55%, transparent); backdrop-filter: blur(3px); }
 .search-head { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
 .search-input { flex: 1; font-family: var(--fontMono); font-size: 14px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
 .search-input:focus { outline: none; border-color: var(--accent); }

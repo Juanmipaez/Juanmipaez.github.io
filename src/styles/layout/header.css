@@ -55,7 +55,6 @@
     padding: 4px 24px 14px; /* same side margins as .container */
     background: var(--bg);
     border-bottom: 1px solid var(--rule);
-    box-shadow: 0 14px 24px -18px color-mix(in srgb, var(--ink) 45%, transparent);
   }
   .js [data-menu-open] .menu-panel { display: flex; }
 

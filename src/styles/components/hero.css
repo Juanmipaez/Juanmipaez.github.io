@@ -56,9 +56,9 @@
 .hero .term-dots { display: inline-flex; gap: 6px; }
 .hero .term-dots span { width: 8px; height: 8px; border-radius: 50%; opacity: .78; }
 /* macOS-style window dots: decorative, the same in both themes */
-.hero .term-dots span:nth-child(1) { background: #EF4444; }
-.hero .term-dots span:nth-child(2) { background: #F59E0B; }
-.hero .term-dots span:nth-child(3) { background: #22C55E; }
+.hero .term-dots span:nth-child(1) { background: var(--termDotRed); }
+.hero .term-dots span:nth-child(2) { background: var(--termDotAmber); }
+.hero .term-dots span:nth-child(3) { background: var(--termDotGreen); }
 .hero .term-body {
   padding: 15px 16px 17px; min-height: 88px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
   font-family: var(--fontMono); font-size: 12.5px; line-height: 1.55; color: var(--termInk);

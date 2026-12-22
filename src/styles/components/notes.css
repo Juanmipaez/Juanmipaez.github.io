@@ -37,7 +37,7 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 .note-toc a:hover, .note-tocbar a:hover { color: var(--ink); }
 .note-toc a[aria-current], .note-tocbar a[aria-current] { color: var(--accent); }
 .note-toc-num { flex: none; font-family: var(--fontMono); font-size: .82em; padding-top: .12em; }
-.note-toc-title { margin: 0 0 8px; font-family: var(--fontMono); font-size: 12px; color: color-mix(in srgb, var(--accent2) 85%, var(--ink)); } /* plain accent2 on bg is 4.47:1 */
+.note-toc-title { margin: 0 0 8px; font-family: var(--fontMono); font-size: 12px; color: var(--muted); }
 
 .note-toc { display: none; }
 .note-tocbar {
@@ -85,7 +85,7 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 }
 .note-body .nb-formal .nb-title { color: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 .note-body .nb-intuition { border-left-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 3%, var(--bg)); }
-.note-body .nb-intuition .nb-title { color: color-mix(in srgb, var(--accent2) 85%, var(--ink)); }
+.note-body .nb-intuition .nb-title { color: var(--accent2); }
 .note-body .nb-alert { border-left-color: var(--ink); background: var(--figBg); }
 .note-body .nb-note { padding: 10px 16px; border-left: 3px solid var(--rule); background: var(--figBg); border-radius: 0 var(--radius) var(--radius) 0; }
 .note-body .nb-note .nb-title { color: var(--muted); }
@@ -221,11 +221,11 @@ html:not(.js) .note-level { display: none; } /* needs the script; without it the
 .topic-card {
   flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px;
   border: 1px solid var(--rule); border-radius: var(--radius); background: var(--figBg);
-  transition: border-color .2s ease, background-color .28s ease;
+  transition: border-color .2s ease, background-color .2s ease;
 }
 .topic-card:hover { border-color: var(--accent); }
 .topic-card:hover .topic-card-title { color: var(--accent); }
-.topic-card-num { font-family: var(--fontMono); font-size: 12px; color: var(--accent2); }
+.topic-card-num { font-family: var(--fontMono); font-size: 12px; color: var(--muted); }
 .topic-card-title { font-weight: 600; font-size: 1.12rem; line-height: 1.3; }
 .topic-card-desc { color: var(--muted); font-size: .95rem; line-height: 1.5; }
 .topic-card-chips { display: flex; flex-wrap: wrap; gap: 6px; }

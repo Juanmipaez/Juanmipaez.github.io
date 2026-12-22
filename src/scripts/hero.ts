@@ -107,7 +107,7 @@ export function initHero(root: HTMLElement) {
       muted: v('--muted', '#5E5A52'),
       rule: v('--rule', '#D9D3C6'),
       accent: v('--accent', '#0A7A3F'),
-      accent2: v('--accent2', '#B4500F'),
+      accent2: v('--accent2', '#A84A0E'),
     };
   }
   window.addEventListener('themechange', () => {
