@@ -1,0 +1,5 @@
+# TODO(domain): change the URL below when the custom domain is set up.
+User-agent: *
+Allow: /
+
+Sitemap: https://juanmipaez.github.io/sitemap-index.xml
