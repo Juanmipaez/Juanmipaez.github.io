@@ -21,6 +21,7 @@ const projects = defineCollection({
     featured: z.boolean().default(false), // shown on the home page
     order: z.number().default(100), // lower = first
     started: z.coerce.date().optional(),
+    updated: z.coerce.date().optional(), // last activity, shown as "updated dec 2026" in lists
   }),
 });
 

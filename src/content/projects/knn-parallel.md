@@ -1,5 +1,5 @@
 ---
-title: KNN_Parallel
+title: Parallel KNN
 summary: A k-nearest neighbors classifier with parallelized distance computation.
 status: building
 stack: [Python, NumPy, Jupyter]

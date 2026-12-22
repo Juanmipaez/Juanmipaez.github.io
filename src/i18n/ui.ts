@@ -24,9 +24,9 @@ const es = {
   'lang.code': 'ES',
 
   // home
-  'home.projects': 'proyectos',
+  'home.projects': '~/proyectos',
   'home.allProjects': 'todos los proyectos →',
-  'home.library': 'biblioteca',
+  'home.library': '~/biblioteca',
   'home.openLibrary': 'abrir la biblioteca →',
 
   // hero
@@ -65,6 +65,7 @@ const es = {
   'projects.source': 'código',
   'projects.demo': 'demo en vivo ↗',
   'projects.myPart': 'Mi parte:',
+  'projects.updated': 'actualizado',
   'projects.untranslated': 'Esta página aún no está traducida; el texto está en inglés.',
   'status.building': 'en curso',
   'status.done': 'terminado',
@@ -155,9 +156,9 @@ const en: Record<Keys, string> = {
   'lang.name': 'English',
   'lang.code': 'EN',
 
-  'home.projects': 'projects',
+  'home.projects': '~/projects',
   'home.allProjects': 'all projects →',
-  'home.library': 'library',
+  'home.library': '~/library',
   'home.openLibrary': 'open the library →',
 
   'hero.aria': 'Introduction',
@@ -193,6 +194,7 @@ const en: Record<Keys, string> = {
   'projects.source': 'source',
   'projects.demo': 'live demo ↗',
   'projects.myPart': 'My part:',
+  'projects.updated': 'updated',
   'projects.untranslated': '',
   'status.building': 'building',
   'status.done': 'done',
