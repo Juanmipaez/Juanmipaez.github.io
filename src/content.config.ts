@@ -17,7 +17,8 @@ const projects = defineCollection({
     role: z.string().optional(), // what *you* did (important for team projects)
     team: z.boolean().default(false),
     repo: z.string().url().optional(),
-    demo: z.string().url().optional(),
+    demo: z.string().url().optional(), // the project running somewhere: an app, a store page, a video…
+    demoKind: z.enum(['demo', 'app', 'addon', 'video']).default('demo'), // …and what to call that link
     featured: z.boolean().default(false), // shown on the home page
     order: z.number().default(100), // lower = first
     started: z.coerce.date().optional(),

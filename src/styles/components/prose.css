@@ -35,6 +35,16 @@
   counter-increment: fig; content: 'Fig. ' counter(fig) ' — ';
   font-family: var(--fontMono); font-size: .8rem; color: var(--ink);
 }
+/* phone screenshots side by side: <figure><div class="shots"><img …>…</div><figcaption>…</figcaption></figure> */
+.project-body .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.project-body .shots img { border: 1px solid var(--rule); }
+@media (max-width: 600px) { .project-body .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* results tables: they scroll sideways on narrow screens */
+.project-body table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .95rem; margin: 1.2em 0; }
+.project-body th, .project-body td { padding: 6px 18px 6px 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.project-body th { font-family: var(--fontMono); font-size: 12px; font-weight: 600; color: var(--muted); }
+.project-body :is(th, td)[align='right'] { text-align: right; white-space: nowrap; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 /* per-row \tag (align): the tag sits at right: 0, so KaTeX's -2px margin on its stacked rows pushes them past the edge (scrollbar) */

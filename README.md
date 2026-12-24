@@ -3,7 +3,7 @@
 Source of my personal website: projects, a library of my course notes (LaTeX) and contact.
 Built with [Astro](https://astro.build) and KaTeX, in Spanish and English, and deployed to GitHub Pages.
 
-**Live:** https://juanmipaez.github.io (Spanish) · https://juanmipaez.github.io/en (English)
+**Live:** https://juanmipaez.github.io (English) · https://juanmipaez.github.io/es (Spanish)
 
 ```bash
 npm install
@@ -19,7 +19,7 @@ Markup, styles and behavior live in separate files: `.astro` components hold onl
 ```
 src/
 ├── pages/                    one file per route
-│   ├── [...lang]/            each page builds twice: /x (Spanish) and /en/x (English)
+│   ├── [...lang]/            each page builds twice: /x (English) and /es/x (Spanish)
 │   │   ├── index.astro       home: hero, featured projects, library
 │   │   ├── about.astro
 │   │   ├── projects/         list + [slug] detail page

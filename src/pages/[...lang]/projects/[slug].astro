@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const lang = langFromParam(Astro.params.lang);
 const t = useT(lang);
-const { status, stack, team, repo, demo } = project.data;
+const { status, stack, team, repo, demo, demoKind } = project.data;
 const { title, summary, role, translated } = await projectText(project, lang);
 const { Content } = await renderProject(project, lang);
 ---
@@ -27,7 +27,7 @@ const { Content } = await renderProject(project, lang);
       {stack.length > 0 && <span>{stack.join(' · ')}</span>}
       {team && <span>{t('projects.team')}</span>}
       {repo && <a href={repo} target="_blank" rel="noopener noreferrer"><span class="icon-label"><Icon name="github" size={13} />{t('projects.source')}</span></a>}
-      {demo && <a href={demo} target="_blank" rel="noopener noreferrer">{t('projects.demo')}</a>}
+      {demo && <a href={demo} target="_blank" rel="noopener noreferrer">{t(`projects.link.${demoKind}`)}</a>}
     </div>
     {role && <p class="page-note"><strong>{t('projects.myPart')}</strong> {role}</p>}
   </header>

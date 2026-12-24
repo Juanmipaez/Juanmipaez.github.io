@@ -34,7 +34,7 @@ Do it on a feature branch Juanmi creates (e.g. `feat/redesign`), in this order. 
 - **Square tags.** Status chips and any tags: `border-radius: 2px` (not pills), mono, same colors. Applies site-wide (`rows.css`).
 - **Repo line under each project title** (`ProjectRow.astro`): when the project has `repo`, show its path in small muted mono, e.g. `github.com/Juanmipaez/KNN_Parallel ↗`, linking to it. No repo → no line. Never invent a repo URL.
 - **Activity date.** Add an optional `updated` date to the projects schema (`src/content.config.ts`), shown on the row's right as `updated dec 2026` (localized month). Only shown when set; Juanmi fills the dates.
-- **Project titles.** Decided: the display title is "Parallel KNN"; the repo stays `KNN_Parallel` (don't rename anything on GitHub).
+- **Project titles.** Decided: the display title is "Parallel KNN"; the repo stays `KNN_Parallel` (don't rename anything on GitHub). *Superseded (Dec 2026): the project is now "GPU k-Nearest Neighbors", repo `knn-cuda`.*
 - **Section labels.** Decided: terminal paths for the homepage section titles, `~/projects`, `~/library` (Spanish: `~/proyectos`, `~/biblioteca`).
 
 ### 5. Project pages read like a good README

@@ -68,10 +68,14 @@ export const experience: { role: L10n; org: string; period: L10n; note?: L10n }[
   },
 ];
 
-export const education = [
+export const education: { degree: L10n; org: string; period: L10n; note?: L10n }[] = [
   {
-    degree: { es: 'Pregrado en Ciencias de la Computación', en: 'B.S. Computer Science' } as L10n,
+    degree: { es: 'Pregrado en Ciencias de la Computación', en: 'B.S. Computer Science' },
     org: 'Universidad Nacional de Colombia (UNAL)',
-    period: { es: '2023 – 2028 (previsto)', en: '2023 – 2028 (expected)' } as L10n,
+    period: { es: '2023 – 2028 (previsto)', en: '2023 – 2028 (expected)' },
+    note: {
+      es: 'Exención total de matrícula por mérito durante 7 semestres consecutivos (2023-2 a 2026-2), otorgada cada semestre a los 15 mejores estudiantes de cada programa.',
+      en: 'Full-tuition merit exemption for 7 consecutive semesters (2023-2 to 2026-2), awarded each semester to the top 15 students in each program.',
+    },
   },
 ];
