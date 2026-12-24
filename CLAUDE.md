@@ -38,6 +38,7 @@ Markup, CSS and JS are separate: `.astro` files hold markup only, styles live in
 | Notes (one page per topic, **generated** from the .tex) | `src/content/notes/<subject>/<NN-slug>.md` → `/library/<subject>/<NN-slug>` |
 | LaTeX → notes converter | `scripts/notes/import.mjs` + `scripts/notes/subjects/<subject>.json` (see `docs/NOTES_WORKFLOW.md`) |
 | Note box/TOC/pager styles | `src/styles/components/notes.css` |
+| Project images | `public/projects/<id>/` |
 | Notebook PDFs + figures / CV PDFs | `public/notes/<subject>/<subject>.pdf`, `public/notes/<subject>/fig/`, `public/cv/` |
 
 ## Rules (important)
@@ -53,7 +54,8 @@ Markup, CSS and JS are separate: `.astro` files hold markup only, styles live in
 "A LaTeX paper that became a website." Warm paper background (`--bg #F3EFE6`), serif body (Source Serif 4), monospace (JetBrains Mono) for nav, labels, dates and metadata. Green accent (`--accent`) for links and active states, burnt orange (`--accent2`) for status/kicker labels. A second "terminal" theme (dark, green, all-monospace) is toggled from the header and saved in localStorage. Lists over cards: rows with a title, a one-line description and mono metadata on the right. Cards only for library subjects on `/library`.
 
 ## Adding content
-- **Project:** copy an existing file in `src/content/projects/`, then fill the frontmatter (`status: building | done | archived`, `featured: true` to show it on the home page). The body sections are *What it is*, *My part*, *How to run*, *Results*.
+- **Project:** copy an existing file in `src/content/projects/`, then fill the frontmatter (`status: building | done | archived`, `featured: true` to show it on the home page). `role` is one line, shown as "My part" at the top of the page. The body sections are *What it is*, *Results* (or *How it works*), *What I learned*, *How to run*, *Credits*; use the ones that apply. `demo` is a link to the project running somewhere, and `demoKind: app | addon | video` sets its label. Images go in `public/projects/<id>/`. Numbers come from the project's own README, never from memory. Don't leave `<!-- TODO -->` comments in the body: they end up in the public HTML.
+- **Renaming a project:** the file name is the URL, so add the old one to `redirects` in `astro.config.mjs`.
 - **Project translation:** add `src/content/projects-es/<same id>.md` with the Spanish `summary`, `role` and body. Without it, the Spanish site shows the English text with a notice.
 - **Subject:** add `src/content/subjects/<id>.md` (`title` in Spanish, `titleEn`, optional `description`/`descriptionEn`, `area: math | cs`, `order`, and once the notebook is imported `pdf` + `semester`).
 - **Notes from a LaTeX notebook:** follow `docs/NOTES_WORKFLOW.md` (one branch per subject, `node scripts/notes/import.mjs <subject>`). The generated `.md` files are rebuilt on every run: fix the `.tex` or the subject's `.json`, not the `.md`. Only `titleEn`/`topicsEn`/`summary…`/`partEn` lines are kept, so add the translations there.

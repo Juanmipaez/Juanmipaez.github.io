@@ -30,7 +30,7 @@ The footer on every page has GitHub, LinkedIn, CV (in the page's language, downl
 
 ## Content model
 See `src/content.config.ts`. Key fields:
-- projects: `title, summary, status, stack[], role, team, repo, demo, featured, order` (English)
+- projects: `title, summary, status, stack[], role, team, repo, demo, demoKind, featured, order` (English)
 - projectsEs: `summary, role` + body (Spanish translation, same id)
 - subjects: `title, titleEn, area, language, description, descriptionEn, order, pdf, semester`
 - notes: `title, titleEn, titleEs, subject→subjects, order, part, topics[], topicsEn[], topicsEs[], summary, language, semester, pdf, tex, updated, draft` (generated from the .tex, see `docs/NOTES_WORKFLOW.md`)
@@ -47,7 +47,5 @@ See `src/content.config.ts`. Key fields:
 
 ## Known open items
 - Spanish translations of projects/bio are Claude drafts → Juanmi reviews. Official Spanish name of the TA role ("monitor"?) → TODO.
-- `budget` project: stack and repo link unknown → TODO.
-- KNN_Parallel: description and results → TODO.
 - Wompi integration (Fundación Tiempo de Paz) could be a strong project, but only with the client's OK.
 - Teoría de Grafos: no .tex notes found yet.

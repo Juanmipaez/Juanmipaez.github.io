@@ -38,6 +38,7 @@ const intro = `${t('about.intro')} ${site.name} (${site.nickname}),`;
           <div>
             <span class="row-title">{e.degree[lang]}</span>
             <p class="row-desc">{e.org}</p>
+            {e.note && <p class="row-desc">{e.note[lang]}</p>}
           </div>
           <div class="row-meta"><span>{e.period[lang]}</span></div>
         </li>

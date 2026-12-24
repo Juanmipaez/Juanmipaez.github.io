@@ -12,6 +12,14 @@ export default defineConfig({
   // Writes sitemap-index.xml + sitemap-0.xml from `site` (linked in public/robots.txt).
   // Language alternates are already in each page's <head> (hreflang).
   integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
+  // Projects that changed name: old links keep working (static pages that forward to the new one).
+  redirects: Object.fromEntries(
+    Object.entries({
+      'parallel-flight-sort': 'pram-sort-merge',
+      'knn-parallel': 'knn-cuda',
+      budget: 'wallet-co',
+    }).flatMap(([from, to]) => ['', '/es'].map((l) => [`${l}/projects/${from}`, `${l}/projects/${to}`]))
+  ),
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],
